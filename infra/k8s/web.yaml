@@ -1,0 +1,40 @@
+# Meridian Web — Deployment + Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meridian-web
+  labels: { app: meridian-web }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: meridian-web }
+  template:
+    metadata:
+      labels: { app: meridian-web }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: web
+          image: ghcr.io/CHANGE_ME/meridian-web:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - { name: NODE_ENV, value: production }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: meridian-web
+spec:
+  selector: { app: meridian-web }
+  ports:
+    - port: 80
+      targetPort: 3000

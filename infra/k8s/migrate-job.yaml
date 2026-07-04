@@ -1,0 +1,16 @@
+# Job de migraciones: ejecutar antes de cada rollout del API.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: meridian-migrate
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: ghcr.io/CHANGE_ME/meridian-api:latest
+          command: ["npx", "prisma", "migrate", "deploy"]
+          envFrom:
+            - secretRef: { name: meridian-secrets }

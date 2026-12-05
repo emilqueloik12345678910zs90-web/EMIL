@@ -1,0 +1,33 @@
+{
+  "name": "cronicas-tres-coronas",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Crónicas de las Tres Coronas — RPG de mundo abierto en tercera persona para el navegador del móvil",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "smoke": "tsx tools/smoke.ts",
+    "validate-content": "tsx tools/validate-content.ts"
+  },
+  "dependencies": {
+    "idb-keyval": "6.3.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.7",
+    "@types/three": "0.187.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

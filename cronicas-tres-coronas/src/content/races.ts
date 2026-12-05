@@ -1,0 +1,60 @@
+// Portado de docs/prototipo/js/data.js (Valdoria pasa a llamarse Castelvar). Se edita a mano a partir de aquí.
+import type { Raza } from './types';
+
+export const RAZAS: Raza[] = [
+  {
+    id: 'humano',
+    nombre: 'Humano',
+    descripcion: 'Versátiles y ambiciosos. +1 a todo.',
+    bonos: { fue: 1, agi: 1, int: 1, car: 1, vit: 1 },
+    colorPiel: 0xe0b08a,
+    escala: 1,
+  },
+  {
+    id: 'elfo',
+    nombre: 'Elfo',
+    descripcion: 'Ágiles y sabios; frágiles de cuerpo.',
+    bonos: { agi: 2, int: 2, vit: -1 },
+    colorPiel: 0xf2d6bc,
+    escala: 1.04,
+    rasgo: 'orejas',
+    reputacion: { sylvaren: 10 },
+  },
+  {
+    id: 'enano',
+    nombre: 'Enano',
+    descripcion: 'Duros como la roca de sus minas.',
+    bonos: { fue: 2, vit: 3, agi: -1, car: -1 },
+    colorPiel: 0xd39a72,
+    escala: 0.8,
+    rasgo: 'barba',
+    reputacion: { norhelm: 5 },
+  },
+  {
+    id: 'orco',
+    nombre: 'Orco',
+    descripcion: 'Fuerza brutal; muchos desconfían de ellos.',
+    bonos: { fue: 3, vit: 2, int: -1, car: -1 },
+    colorPiel: 0x6f9a4a,
+    escala: 1.1,
+    rasgo: 'colmillos',
+    reputacion: { grakhar: 10, castelvar: -5 },
+  },
+  {
+    id: 'mediano',
+    nombre: 'Mediano',
+    descripcion: 'Pequeños, rápidos y encantadores.',
+    bonos: { agi: 3, car: 2, fue: -2 },
+    colorPiel: 0xe8bc94,
+    escala: 0.7,
+  },
+  {
+    id: 'draconido',
+    nombre: 'Dracónido',
+    descripcion: 'Sangre de dragón; inspiran temor y respeto.',
+    bonos: { fue: 2, car: 2, agi: -1 },
+    colorPiel: 0xb0402f,
+    escala: 1.08,
+    rasgo: 'hocico',
+  },
+];

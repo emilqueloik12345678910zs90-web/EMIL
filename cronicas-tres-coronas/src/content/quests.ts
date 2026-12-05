@@ -1,0 +1,563 @@
+// Portado de docs/prototipo/js/data.js (Valdoria pasa a llamarse Castelvar). Se edita a mano a partir de aquí.
+import type { Mision } from './types';
+
+export const MISIONES: Mision[] = [
+  {
+    id: 'main1',
+    nombre: 'La Ceniza Despierta',
+    tipo: 'principal',
+    descripcion: 'Un wyvern ha atacado Robledo y un encapuchado con un amuleto negro rondaba la aldea. Algo antiguo se está moviendo.',
+    etapas: [
+      {
+        tipo: 'hablar',
+        objetivo: 'Habla con la alcaldesa Marta en Robledo',
+        npc: 'marta',
+        opcion: 'Vi el humo. ¿Qué ha pasado aquí?',
+        respuesta: 'Un wyvern, forastero. Bajó del este, quemó la casa de los Ferrán y se llevó dos vacas. Y no fue lo único raro: Pell vio a un encapuchado con un amuleto que brillaba en negro. Necesito que alguien avise al Capitán Rodrik en Castelvar. Los soldados del Duque no vienen por aquí.',
+        efectos: { banderas: ['acto1'] },
+      },
+      {
+        tipo: 'hablar',
+        objetivo: 'Ve a Castelvar y habla con el Capitán Rodrik en el cuartel',
+        npc: 'rodrik',
+        opcion: 'Vengo de Robledo. Un wyvern atacó la aldea.',
+        respuesta: '¿Un wyvern? Por los dioses… Y eso de los amuletos negros encaja: la banda de Garra lleva semanas asaltando caravanas y mis exploradores juran que sus hombres llevan colgantes de fuego oscuro. Su guarida es la Cueva de los Colmillos, al sureste. Tráeme uno de esos amuletos y sabremos con qué tratamos.',
+      },
+      {
+        tipo: 'objeto',
+        objetivo: 'Derrota a Garra en la Cueva de los Colmillos y recupera el amuleto',
+        objeto: 'amuleto',
+        mazmorra: 'colmillos',
+        efectos: { banderas: ['garra'] },
+      },
+      {
+        tipo: 'entregar',
+        objetivo: 'Lleva el amuleto a Seraphine en el Colegio Arcano de Lunargenta',
+        npc: 'seraphine',
+        objeto: 'amuleto',
+        opcion: 'El Capitán Rodrik me envía con este amuleto.',
+        respuesta: 'Déjame ver… Es una piedra de la Llama Negra, el culto que adora a Ignaroth. Esto es grave. El dragón quedó sellado gracias a la Corona de las Tres Escamas, partida en tres fragmentos. Si el culto busca los fragmentos, quiere liberarlo. El de Norhelm descansa en el Túmulo de Escarcha. Habla con el rey Bjarn antes que ellos.',
+        efectos: { banderas: ['amuleto'] },
+      },
+      {
+        tipo: 'decision',
+        objetivo: 'Pide al rey Bjarn permiso para entrar en el Túmulo de Escarcha',
+        npc: 'bjarn',
+        opcion: 'Majestad, el culto de la Llama Negra va tras el fragmento del Túmulo.',
+        respuesta: '¿Un sureño me dice cómo proteger a mis muertos? Demuestra que vales algo y quizá te escuche.',
+        opciones: [
+          {
+            texto: 'Persuadirlo: «El sello protege también a Norhelm»',
+            tirada: {
+              atributo: 'car',
+              cd: 13,
+              exito: {
+                respuesta: '…Tienes lengua de escaldo. Está bien. Entra en el Túmulo y no deshonres a mis antepasados.',
+                siguiente: 6,
+              },
+              fallo: { respuesta: 'Palabras. Siempre palabras. Si quieres mi permiso, gánatelo con sangre.' },
+            },
+          },
+          {
+            texto: 'Aceptar su prueba',
+            resultado: {
+              respuesta: 'Bien. Un troll enorme, Colmillo Blanco, aterroriza los caminos cerca de Escarcha. Tráeme su cabeza.',
+              siguiente: 5,
+            },
+          },
+        ],
+      },
+      {
+        tipo: 'matar',
+        objetivo: 'Mata al Troll Colmillo Blanco cerca de Escarcha',
+        enemigo: 'Troll Colmillo Blanco',
+        cantidad: 1,
+        zona: { x: -80, z: -165, radio: 35 },
+        aparicion: { enemigo: 'Troll Colmillo Blanco', cantidad: 1 },
+        efectos: { reputacion: { norhelm: 10 } },
+      },
+      {
+        tipo: 'objeto',
+        objetivo: 'Recupera el fragmento de la Corona en el Túmulo de Escarcha',
+        objeto: 'fragmento',
+        mazmorra: 'tumulo',
+        efectos: { banderas: ['fragmento', 'acto1b'] },
+      },
+      {
+        tipo: 'decision',
+        objetivo: 'Lleva el fragmento al Palacio Real de Castelvar',
+        npc: 'isolde',
+        opcion: 'Traigo el fragmento de la Corona de Norhelm.',
+        respuesta: '(La reina Isolde lo mira en silencio. A su lado, el Duque Morvan extiende la mano). Morvan: «Dádmelo. La regencia lo custodiará». Isolde: «No. Ese fragmento no pertenece a la regencia». ¿Qué haces?',
+        opciones: [
+          {
+            texto: 'Entregárselo a la reina Isolde',
+            resultado: {
+              respuesta: 'Isolde: «Gracias. Desde hoy cuentas con la Corona». Morvan sonríe sin alegría y abandona la sala.',
+              efectos: { banderas: ['fr_isolde'], reputacion: { castelvar: 20 }, quitar: 'fragmento' },
+            },
+            final: true,
+          },
+          {
+            texto: 'Entregárselo al Duque Morvan',
+            resultado: {
+              respuesta: 'Morvan: «Una decisión sabia». La reina te mira como si acabaras de traicionar a todo el reino.',
+              efectos: {
+                banderas: ['fr_morvan'],
+                reputacion: { castelvar: -15 },
+                oro: 200,
+                quitar: 'fragmento',
+                honor: -2,
+              },
+            },
+            final: true,
+          },
+          {
+            texto: 'Acusar a Morvan con su correspondencia secreta',
+            requiere: 'libro_morvan',
+            resultado: {
+              respuesta: 'Lees en voz alta las cartas del Duque a la Llama Negra. La guardia lo rodea, pero Morvan rompe un vial y desaparece en humo negro. Isolde: «Ya sabemos quién es el enemigo». Guarda el fragmento; confía en ti.',
+              efectos: { banderas: ['morvan_expuesto'], reputacion: { castelvar: 30, sombra: 10 }, xp: 80 },
+            },
+            final: true,
+          },
+          {
+            texto: 'Quedártelo y no confiar en nadie',
+            resultado: {
+              respuesta: 'Guardas el fragmento. Isolde asiente con respeto; Morvan no dice nada, pero te observa.',
+              efectos: { banderas: ['fr_propio'] },
+            },
+            final: true,
+          },
+        ],
+      },
+    ],
+    recompensa: { oro: 150, xp: 120 },
+    textoFinal: 'Fin del Acto I. El culto de la Llama Negra sigue buscando los otros dos fragmentos… y algo enorme se mueve bajo el Pico Ceniciento.',
+  },
+  {
+    id: 'lobo1',
+    nombre: 'Prueba de colmillo',
+    tipo: 'faccion',
+    faccion: 'lobo',
+    inicio: {
+      npc: 'hilde',
+      opcion: 'Quiero unirme a la Compañía del Lobo.',
+      respuesta: 'Todos quieren. Pocos sirven. Hay una manada de lobos de escarcha al sur de la ciudad. Mata tres y hablamos.',
+    },
+    etapas: [
+      {
+        tipo: 'matar',
+        objetivo: 'Mata 3 lobos de escarcha al sur de Norhelm',
+        etiqueta: 'lobo',
+        cantidad: 3,
+        zona: { x: 40, z: -190, radio: 40 },
+        aparicion: { enemigo: 'Lobo de escarcha', cantidad: 3 },
+      },
+      {
+        tipo: 'hablar',
+        objetivo: 'Vuelve con Hilde Melena Gris',
+        npc: 'hilde',
+        opcion: 'Los lobos están muertos.',
+        respuesta: 'Lo sé; huelo la sangre. Bienvenido a la Compañía, hermano. Aquí cobras por pelear y peleas para cobrar.',
+      },
+    ],
+    recompensa: { reputacion: { lobo: 15 }, oro: 60, xp: 40, unirse: 'lobo' },
+  },
+  {
+    id: 'lobo2',
+    nombre: 'Colmillos en la oscuridad',
+    tipo: 'faccion',
+    faccion: 'lobo',
+    requiere: 'lobo1',
+    inicio: {
+      npc: 'hilde',
+      opcion: '¿Hay trabajo para la Compañía?',
+      respuesta: 'Los mineros de Escarcha pagan por recuperar la Mina Hondaroca. Mata a su rey goblin. Ragnar te dará los detalles.',
+    },
+    etapas: [
+      { tipo: 'limpiar', objetivo: 'Derrota a Rasguño en la Mina Hondaroca', mazmorra: 'mina' },
+      {
+        tipo: 'hablar',
+        objetivo: 'Habla con Ragnar en Escarcha',
+        npc: 'ragnar',
+        opcion: 'La mina es vuestra otra vez.',
+        respuesta: '¡Por mis barbas! Escarcha vivirá este invierno gracias a ti. La Compañía tendrá su pago, y tú una jarra eterna en La Pala Rota.',
+      },
+    ],
+    recompensa: { reputacion: { lobo: 20, norhelm: 10 }, oro: 150, xp: 80 },
+  },
+  {
+    id: 'arc1',
+    nombre: 'Seda que canta',
+    tipo: 'faccion',
+    faccion: 'colegio',
+    inicio: {
+      npc: 'thalior',
+      opcion: 'Quisiera estudiar en el Colegio.',
+      respuesta: 'El Colegio no acepta a cualquiera. Tráeme pruebas de tu valía: mata tres arañas gigantes del bosque, al este de Lunargenta.',
+    },
+    etapas: [
+      {
+        tipo: 'matar',
+        objetivo: 'Mata 3 arañas gigantes al este de Lunargenta',
+        etiqueta: 'arana',
+        cantidad: 3,
+        zona: { x: -225, z: 30, radio: 40 },
+        aparicion: { enemigo: 'Araña gigante', cantidad: 3 },
+      },
+      {
+        tipo: 'hablar',
+        objetivo: 'Vuelve con el Archimago Thalior',
+        npc: 'thalior',
+        opcion: 'Las arañas están muertas.',
+        respuesta: 'Aceptable. Desde hoy eres aprendiz del Colegio. Tu mente se ensanchará… y tu maná también.',
+      },
+    ],
+    recompensa: { reputacion: { colegio: 15 }, oro: 40, xp: 40, unirse: 'colegio' },
+  },
+  {
+    id: 'arc2',
+    nombre: 'La Reina de la Seda',
+    tipo: 'faccion',
+    faccion: 'colegio',
+    requiere: 'arc1',
+    inicio: {
+      npc: 'thalior',
+      opcion: '¿Puedo ayudar al Colegio?',
+      respuesta: 'Necesitamos seda pura de la Reina Araña. Su nido está al este, junto al linde del bosque. Mátala y tráeme su seda.',
+    },
+    etapas: [
+      {
+        tipo: 'objeto',
+        objetivo: 'Consigue la seda de la Reina Araña en el Nido de Telaraña',
+        objeto: 'seda',
+        mazmorra: 'nido',
+      },
+      {
+        tipo: 'entregar',
+        objetivo: 'Entrega la seda al Archimago Thalior',
+        npc: 'thalior',
+        objeto: 'seda',
+        opcion: 'Aquí está la seda de la Reina.',
+        respuesta: 'Magnífica. Con esto podremos tejer guardas contra el fuego de dragón. Has hecho un servicio al reino élfico.',
+      },
+    ],
+    recompensa: { reputacion: { colegio: 20, sylvaren: 10 }, oro: 140, xp: 90 },
+  },
+  {
+    id: 'som1',
+    nombre: 'Un paquete sin preguntas',
+    tipo: 'faccion',
+    faccion: 'sombra',
+    inicio: {
+      npc: 'varo',
+      opcion: 'Me dijeron que buscas gente discreta.',
+      respuesta: 'Te dijeron bien. Lleva este paquete a Ketil, en El Cuerno Helado de Norhelm. No lo abras. Nunca abras nada.',
+      efectos: { dar: 'paquete' },
+    },
+    etapas: [
+      {
+        tipo: 'entregar',
+        objetivo: 'Entrega el paquete a Ketil en Norhelm',
+        npc: 'ketil',
+        objeto: 'paquete',
+        opcion: 'Varo te manda saludos.',
+        respuesta: 'Puntual y con el sello intacto. Dile al Zorro que estamos en paz.',
+      },
+      {
+        tipo: 'hablar',
+        objetivo: 'Vuelve con Varo en Castelvar',
+        npc: 'varo',
+        opcion: 'Ketil tiene su paquete.',
+        respuesta: 'Bienvenido a la Hermandad, socio. Aquí no existimos, pero cobramos.',
+      },
+    ],
+    recompensa: { reputacion: { sombra: 15 }, oro: 80, xp: 35, unirse: 'sombra' },
+  },
+  {
+    id: 'som2',
+    nombre: 'Las cartas del Duque',
+    tipo: 'faccion',
+    faccion: 'sombra',
+    requiere: 'som1',
+    inicio: {
+      npc: 'varo',
+      opcion: '¿Algún trabajo más fino?',
+      respuesta: 'El Duque guarda cartas que valen un reino. El mayordomo Aldo tiene las llaves de su despacho. Convéncelo, sobórnalo o róbale. Tú eliges.',
+    },
+    etapas: [
+      {
+        tipo: 'decision',
+        objetivo: 'Consigue las cartas del Duque a través del mayordomo Aldo',
+        npc: 'aldo',
+        opcion: 'Necesito ver el despacho del Duque.',
+        respuesta: '¿El despacho del Duque? ¿Está usted loco?',
+        opciones: [
+          {
+            texto: 'Persuadirlo: «El reino está en peligro, Aldo»',
+            tirada: {
+              atributo: 'car',
+              cd: 14,
+              exito: {
+                respuesta: '(Aldo duda, luego suspira). Treinta años sirviendo… y nunca me gustó ese hombre. Tome. Que no me vean.',
+                efectos: { dar: 'libro_morvan' },
+              },
+              fallo: { respuesta: 'No, no y no. Váyase antes de que llame a la guardia.' },
+            },
+          },
+          {
+            texto: 'Sobornarlo (60 oro)',
+            coste: 60,
+            resultado: {
+              respuesta: '(Aldo cuenta las monedas con manos temblorosas). Ni una palabra. A nadie.',
+              efectos: { dar: 'libro_morvan' },
+            },
+          },
+          {
+            texto: 'Robarle las llaves',
+            tirada: {
+              atributo: 'agi',
+              cd: 14,
+              exito: {
+                respuesta: 'Mientras Aldo habla, le quitas las llaves del cinto. Minutos después sales con un fajo de cartas.',
+                efectos: { dar: 'libro_morvan', honor: -1 },
+              },
+              fallo: {
+                respuesta: 'Aldo te pilla la mano. «¡Ladrón!» Te vas antes de que llegue la guardia.',
+                efectos: { reputacion: { castelvar: -5 } },
+              },
+            },
+          },
+        ],
+      },
+      {
+        tipo: 'entregar',
+        objetivo: 'Lleva las cartas a Varo',
+        npc: 'varo',
+        objeto: 'libro_morvan',
+        opcion: 'Tengo las cartas del Duque.',
+        respuesta: '(Varo lee y palidece). El Duque escribe a la Llama Negra. Les promete los fragmentos de la Corona a cambio del trono… Guárdalas. Llegará el día en que sirvan de algo.',
+        conservar: true,
+      },
+    ],
+    recompensa: { banderas: ['libro_morvan'], reputacion: { sombra: 20 }, oro: 160, xp: 90 },
+  },
+  {
+    id: 'orc1',
+    nombre: 'Sangre de wyvern',
+    tipo: 'faccion',
+    faccion: 'grakhar',
+    inicio: {
+      npc: 'urza',
+      opcion: '¿Qué hace falta para ganarse el respeto de Grakhar?',
+      respuesta: 'Sangre. Mata una wyvern en la Marca y tráeme su colmillo. Entonces serás hermano de sangre.',
+    },
+    etapas: [
+      {
+        tipo: 'matar',
+        objetivo: 'Mata una wyvern en la Marca de Ceniza',
+        etiqueta: 'wyvern',
+        cantidad: 1,
+        zona: { x: 280, z: -40, radio: 50 },
+        aparicion: { enemigo: 'Wyvern', cantidad: 1 },
+      },
+      {
+        tipo: 'hablar',
+        objetivo: 'Vuelve con Urza en Grakhar',
+        npc: 'urza',
+        opcion: 'La wyvern está muerta.',
+        respuesta: '¡JA! Hueles a fuego y a victoria. Desde hoy eres hermano de sangre de Grakhar.',
+      },
+    ],
+    recompensa: { reputacion: { grakhar: 30 }, oro: 120, xp: 90 },
+  },
+  {
+    id: 'hijo',
+    nombre: 'El hijo del molinero',
+    tipo: 'personal',
+    inicio: {
+      npc: 'garet',
+      opcion: '¿Qué le pasó a tu hijo?',
+      respuesta: 'Tomás salió a cazar lobos hacia el noroeste hace dos días. Si los lobos lo rodearon… por favor, encuéntralo.',
+    },
+    etapas: [
+      {
+        tipo: 'matar',
+        objetivo: 'Busca a Tomás y acaba con los lobos al noroeste de Robledo',
+        etiqueta: 'lobo',
+        cantidad: 3,
+        zona: { x: 95, z: 125, radio: 30 },
+        aparicion: { enemigo: 'Lobo', cantidad: 3 },
+      },
+      {
+        tipo: 'hablar',
+        objetivo: 'Vuelve con Garet en Robledo',
+        npc: 'garet',
+        opcion: 'Tomás está vivo. Estaba escondido en un árbol.',
+        respuesta: '¡Gracias a los dioses! Toma, es todo lo que tengo. Y en Robledo siempre tendrás pan.',
+      },
+    ],
+    recompensa: { reputacion: { castelvar: 5 }, oro: 40, xp: 30, honor: 1 },
+  },
+  {
+    id: 'martillo',
+    nombre: 'El martillo de Durgan',
+    tipo: 'personal',
+    inicio: {
+      npc: 'durgan',
+      opcion: '¿Por qué estás tan furioso?',
+      respuesta: '¡Los goblins de la Mina Hondaroca tienen el martillo de mi clan! Tráemelo y te forjaré la mejor arma de tu vida.',
+    },
+    etapas: [
+      {
+        tipo: 'objeto',
+        objetivo: 'Recupera el martillo de Durgan en la Mina Hondaroca',
+        objeto: 'martillo',
+        mazmorra: 'mina',
+      },
+      {
+        tipo: 'entregar',
+        objetivo: 'Devuelve el martillo a Durgan en Castelvar',
+        npc: 'durgan',
+        objeto: 'martillo',
+        opcion: 'Aquí está tu martillo.',
+        respuesta: '¡Por la barba de mi padre! Toma esto. La forjé pensando en el día que volviera mi martillo.',
+      },
+    ],
+    recompensa: { oro: 50, xp: 70, equipo: 4 },
+  },
+  {
+    id: 'bestia',
+    nombre: 'La bestia del lago',
+    tipo: 'personal',
+    inicio: {
+      npc: 'lia',
+      opcion: '¿Qué destroza tus redes?',
+      respuesta: 'Una bestia enorme. Ronda la orilla oeste del lago Espejo de noche. Ya mató dos ovejas. Si la matas, te pagaré bien.',
+    },
+    etapas: [
+      {
+        tipo: 'matar',
+        objetivo: 'Caza a la Bestia del lago en la orilla oeste',
+        enemigo: 'Bestia del lago',
+        cantidad: 1,
+        zona: { x: -200, z: 125, radio: 30 },
+        aparicion: { enemigo: 'Bestia del lago', cantidad: 1 },
+      },
+      {
+        tipo: 'hablar',
+        objetivo: 'Vuelve con Lia en Vadoclaro',
+        npc: 'lia',
+        opcion: 'La bestia ha muerto.',
+        respuesta: '¡Por fin podré pescar en paz! Toma, y llévate también este pescado. Es broma. Bueno, no del todo.',
+      },
+    ],
+    recompensa: { oro: 90, xp: 60, pociones: 2 },
+  },
+  {
+    id: 'carta',
+    nombre: 'Versos para Sylwen',
+    tipo: 'personal',
+    inicio: {
+      npc: 'fennick',
+      opcion: 'Pareces triste, bardo.',
+      respuesta: 'Escribí mi mejor poema para Sylwen, en Hojaverde. Nunca contesta mis cartas. ¿Se la llevarías tú? Quizá así la lea.',
+      efectos: { dar: 'carta_fennick' },
+    },
+    etapas: [
+      {
+        tipo: 'decision',
+        objetivo: 'Entrega la carta de Fennick a Sylwen en Hojaverde',
+        npc: 'sylwen',
+        opcion: 'Traigo una carta de Fennick el Bardo.',
+        respuesta: '(Sylwen suspira). ¿Otra? Ese mediano no se rinde…',
+        opciones: [
+          {
+            texto: '«Al menos léela. Es sincero.»',
+            tirada: {
+              atributo: 'car',
+              cd: 12,
+              exito: {
+                respuesta: '(Lee en silencio. Sonríe un poco). Dile… dile que la próxima vez venga él en persona.',
+                efectos: { banderas: ['sylwen_si'], quitar: 'carta_fennick' },
+              },
+              fallo: {
+                respuesta: 'Lo siento. No siento lo mismo. Díselo con cuidado.',
+                efectos: { quitar: 'carta_fennick' },
+                avanzaIgual: true,
+              },
+            },
+          },
+          {
+            texto: '«No tienes que contestar.»',
+            resultado: { respuesta: 'Gracias. Díselo con cuidado, por favor.', efectos: { quitar: 'carta_fennick' } },
+          },
+        ],
+      },
+      {
+        tipo: 'hablar',
+        objetivo: 'Cuéntale a Fennick la respuesta',
+        npc: 'fennick',
+        opcion: 'Le entregué tu carta a Sylwen.',
+        respuesta: '¿Y? ¿Y? … Ya veo. Bueno, un bardo vive de amores imposibles. Gracias, amigo. Te dedicaré una balada.',
+      },
+    ],
+    recompensa: { oro: 25, xp: 35 },
+  },
+  {
+    id: 'reliquia',
+    nombre: 'La reliquia de Santa Lumen',
+    tipo: 'personal',
+    inicio: {
+      npc: 'teodora',
+      opcion: '¿Puedo ayudar al templo?',
+      respuesta: 'La reliquia de Santa Lumen yace en la Cripta de Robledo, al este de la aldea. Los muertos se han levantado allí. Recupérala y devuélvela al templo.',
+    },
+    etapas: [
+      {
+        tipo: 'objeto',
+        objetivo: 'Recupera la reliquia en la Cripta de Robledo',
+        objeto: 'reliquia',
+        mazmorra: 'cripta',
+      },
+      {
+        tipo: 'entregar',
+        objetivo: 'Entrega la reliquia a Madre Teodora',
+        npc: 'teodora',
+        objeto: 'reliquia',
+        opcion: 'Traigo la reliquia de Santa Lumen.',
+        respuesta: 'La luz vuelve al templo. La Orden del Alba te recibe como hermano. Tus heridas sanarán mejor con nuestra bendición.',
+      },
+    ],
+    recompensa: { reputacion: { alba: 20 }, oro: 60, xp: 70, unirse: 'alba' },
+  },
+  {
+    id: 'mina1',
+    nombre: 'Goblins en el camino',
+    tipo: 'personal',
+    inicio: {
+      npc: 'ragnar',
+      opcion: '¿Cómo ayudo a Escarcha?',
+      respuesta: 'Los goblins saquean los carros al sur del pueblo. Mata a cuatro y quizá aprendan.',
+    },
+    etapas: [
+      {
+        tipo: 'matar',
+        objetivo: 'Mata 4 goblins al sur de Escarcha',
+        etiqueta: 'goblin',
+        cantidad: 4,
+        zona: { x: -110, z: -150, radio: 35 },
+        aparicion: { enemigo: 'Goblin', cantidad: 4 },
+      },
+      {
+        tipo: 'hablar',
+        objetivo: 'Vuelve con Ragnar en Escarcha',
+        npc: 'ragnar',
+        opcion: 'Los goblins del camino ya no molestarán.',
+        respuesta: '¡Así se hace! Toma, son ahorros de todo el pueblo.',
+      },
+    ],
+    recompensa: { reputacion: { norhelm: 5 }, oro: 70, xp: 45 },
+  },
+];

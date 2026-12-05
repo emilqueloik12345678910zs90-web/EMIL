@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Crónicas de las Tres Coronas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: crónica medieval épica, cálida, de antorchas y pergamino
+   IDEA: un RPG de mundo abierto; la interfaz es el equipo del viajero sobre el mundo
+   PICTURE: el mundo 3D a pantalla completa
+   COLOUR and TYPE: placas ciruela translúcidas, oro y antorcha; Cinzel + Alegreya Sans
+   LAYOUT: brújula arriba, estado arriba-izq, minimapa arriba-der, joystick abajo-izq, acciones abajo-der */
+:root{--ink:#f3ecf8;--mut:#b7a9c9;--plate:rgba(20,12,32,.74);--line:rgba(255,255,255,.16);--acc:#e8762f;--gold:#ffd56a;--hp:#d23a45;--mp:#3f73e0;--st:#4fae6a;--moss:#7fd09c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+h2,h3{font-family:Cinzel,serif;line-height:1.1;margin:0 0 8px}h2{font-size:24px}h3{font-size:17px}
+.plate{background:var(--plate);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px)}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#2a1d3d;color:var(--ink);cursor:pointer}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#1a0d05}.btn:disabled{opacity:.4}.btn:focus-visible{outline:3px solid var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#stat{position:fixed;top:calc(var(--t) + 8px);left:calc(var(--l) + 8px);width:min(230px,42vw);padding:7px 9px}
+#nm{font:800 14px Cinzel,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:14px;border-radius:7px;background:rgba(255,255,255,.12);margin-top:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:7px}.bar b{position:relative;display:block;font-size:11px;line-height:14px;padding-left:5px;text-shadow:0 1px 2px #000;white-space:nowrap}
+.bar.thin{height:6px}#gold{font-size:12.5px;color:var(--mut);margin-top:4px}
+#comp{position:fixed;top:calc(var(--t) + 8px);left:50%;transform:translateX(-50%);width:min(300px,38vw);height:26px;border-radius:13px;background:var(--plate);border:1px solid var(--line);overflow:hidden;pointer-events:none}
+#comp span{position:absolute;top:50%;transform:translate(-50%,-50%);font:700 13px Cinzel,serif}
+#comp .cq{display:block;width:12px;height:12px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 8px var(--gold)}#comp .cs{display:block;width:8px;height:8px;border-radius:50%;background:#9fd0ff}
+#trk{position:fixed;top:calc(var(--t) + 40px);left:50%;transform:translateX(-50%);width:min(300px,38vw);padding:5px 9px;font-size:12.5px;text-align:center;pointer-events:none}
+#trk b{font-family:Cinzel,serif;color:var(--gold)}
+#mm{position:fixed;top:calc(var(--t) + 8px);right:calc(var(--r) + 8px);padding:6px;display:grid;gap:5px;justify-items:center;width:124px}
+#mini{width:110px;height:110px;border-radius:50%;display:block}#clk{font:700 12px Cinzel,serif;color:var(--gold)}
+#mm .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}#mm .btn{min-height:34px;padding:2px;font-size:11.5px;border-radius:8px}
+#tgt{position:fixed;top:calc(var(--t) + 96px);left:50%;transform:translateX(-50%);width:min(220px,34vw);padding:5px 9px;text-align:center;font-size:13px}#tgt b{font-family:Cinzel,serif}
+#zone{position:fixed;top:26%;left:0;right:0;text-align:center;font:800 clamp(24px,6vw,40px) Cinzel,serif;text-shadow:0 2px 12px #000;pointer-events:none;opacity:0;transition:opacity .7s;padding:0 12px}
+#zone small{display:block;font:500 15px "Alegreya Sans",sans-serif;color:#e0d6ec}
+#toasts{position:fixed;left:calc(var(--l) + 10px);top:calc(var(--t) + 118px);width:min(320px,56vw);pointer-events:none;display:grid;gap:4px}
+#toasts p{margin:0;padding:4px 8px;border-radius:8px;background:rgba(15,9,24,.66);font-size:13px;transition:opacity 1s}
+.good{color:var(--moss)}.bad{color:#ff8a92}.gold{color:var(--gold);font-weight:700}.roll{color:var(--mut)}
+#inter{position:fixed;left:50%;bottom:calc(var(--b) + 200px);transform:translateX(-50%);min-height:48px;padding:10px 18px;font-size:16px;box-shadow:0 0 22px rgba(232,118,47,.6);max-width:80vw}
+#btns{position:fixed;right:calc(var(--r) + 12px);bottom:calc(var(--b) + 14px);display:grid;grid-template-columns:60px 60px 84px;grid-template-rows:60px 84px;gap:9px;align-items:end;justify-items:end}
+#btns button{border-radius:50%;width:60px;height:60px;padding:0;font-size:11.5px;line-height:1.1;touch-action:none;background:var(--plate);border:2px solid var(--line);color:var(--ink);font-weight:700;font-family:inherit}
+#btns .big{width:84px;height:84px;background:rgba(232,118,47,.88);color:#1a0d05;font-size:14px;border-color:#ffb37a;grid-row:1/3;grid-column:3;align-self:end}
+#btns .cd{opacity:.45}
+#joy{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(20,12,32,.35);pointer-events:none;display:none;transform:translate(-50%,-50%)}
+#knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(232,118,47,.8)}
+#hint{position:fixed;left:calc(var(--l) + 14px);bottom:calc(var(--b) + 16px);color:var(--mut);font-size:12.5px;pointer-events:none;max-width:38vw}
+#fl{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#fl span{position:absolute;left:0;top:0;font:800 18px Cinzel,serif;text-shadow:0 2px 4px #000;white-space:nowrap}
+#fl span.sp{font:500 13.5px "Alegreya Sans",sans-serif;background:rgba(15,9,24,.72);padding:3px 8px;border-radius:8px;white-space:normal;max-width:220px;text-align:center;text-shadow:none}
+#panel{position:fixed;inset:0;background:rgba(5,2,10,.62);display:grid;place-items:center;padding:calc(var(--t) + 12px) 12px calc(var(--b) + 12px)}
+#sheet{width:min(580px,100%);max-height:100%;overflow:auto;padding:16px;touch-action:pan-y;user-select:text}
+#sheet .x{float:right;min-height:40px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.pick button{text-align:left;min-height:60px}.pick .on{border:2px solid var(--acc);background:#3d2533}
+.say{font-size:17px;line-height:1.5;background:rgba(255,255,255,.05);border-left:3px solid var(--gold);padding:10px 12px;border-radius:0 10px 10px 0}
+.opts{display:grid;gap:6px}.opts .btn{text-align:left;font-weight:500}.opts .qo{color:var(--gold);font-weight:700}
+.sm{font-size:14px}.mut{color:var(--mut)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;color:#111;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}.stats div{background:rgba(255,255,255,.06);border-radius:8px;padding:5px 2px;font-size:12px}.stats b{display:block;font-size:19px}
+input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#160e22;color:var(--ink);width:100%}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0d0a14;font:800 22px Cinzel,serif;text-align:center;padding:20px}
+@media(max-width:700px){#hint{display:none}#trk{top:calc(var(--t) + 38px)}}
+@media(max-width:520px){#comp,#trk{width:min(200px,44vw)}#stat{width:min(170px,40vw)}#toasts{top:calc(var(--t) + 140px)}}
+</style>
+<canvas id="c"></canvas>
+<div id="fl"></div>
+<div id="stat" class="plate"><div id="nm"></div><div class="bar"><i id="bh" style="background:var(--hp)"></i><b id="th"></b></div><div class="bar"><i id="bm" style="background:var(--mp)"></i><b id="tm"></b></div><div class="bar thin"><i id="bs" style="background:var(--st)"></i></div><div id="gold"></div></div>
+<div id="comp"></div>
+<div id="trk" class="plate" hidden></div>
+<div id="mm" class="plate"><canvas id="mini" width="110" height="110"></canvas><div id="clk"></div><div class="row3"><button class="btn" id="bmap">Mapa</button><button class="btn" id="bjour">Diario</button><button class="btn" id="bsheet">Ficha</button></div></div>
+<div id="tgt" class="plate" hidden><b id="tgn"></b><div class="bar"><i id="tgh" style="background:var(--hp)"></i></div></div>
+<div id="zone"></div>
+<div id="toasts"></div>
+<button class="btn p" id="inter" hidden></button>
+<div id="hint">WASD moverte · arrastra para girar la cámara · J atacar · K habilidad · Shift rodar · H poción · E interactuar · M mapa</div>
+<div id="btns"><button data-k="pot" id="bpot">Poción</button><button data-k="skill" id="bsk">Habilidad</button><button data-k="atk" class="big">Atacar</button><button data-k="jump">Saltar</button><button data-k="roll">Rodar</button></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="panel" hidden><div id="sheet" class="plate"></div></div>
+<div id="load">Forjando los Tres Reinos…</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

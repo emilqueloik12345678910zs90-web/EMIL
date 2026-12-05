@@ -73,9 +73,11 @@ Panel de rendimiento: **F3** o botón «F3». Consola: `window.__dbg` (`estado()
 - **Entrega 1 · Héroe jugable:** ✅ cerrada. Emil la jugó en el S25 con el HTML único (`npm run paquete`): fluido,
   movimiento/cámara/combate bien. Ajustes futuros de sensación: `src/content/feel.ts`.
 - **Cómo prueba Emil:** mientras no haya repo + Pages, con `npm run paquete` (HTML único que abre sin servidor).
-- **Siguiente:** entrega 2 · Mundo (`SPEC.md` §7): terreno por celdas, pueblos, vegetación, día/noche, clima.
-  Emil dará sugerencias y datos antes de empezarla. Si existe el repo `cronicas-tres-coronas`, subir el historial
-  (`historial.bundle` en la copia de seguridad).
+- **Siguiente: entrega 1b · Personajes heroicos** (plan aprobado por Emil: `docs/planes/entrega-1b.md`). Cambiar
+  héroe y NPC de KayKit (chibi) a Quaternius CC0 (Universal Base Characters «superhéroe», Modular Character
+  Outfits – Fantasy, Universal Animation Library): proporciones de 7–8 cabezas. Los esqueletos KayKit se quedan.
+  Hace falta una sesión con internet (entorno «emil») para descargar los packs. Después: entrega 2 · Mundo.
+  Si existe el repo `cronicas-tres-coronas`, subir el historial (`historial.bundle` en la copia de seguridad).
 
 ## Contexto y registros
 

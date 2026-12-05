@@ -12,4 +12,4 @@ historial y esta carpeta se borra de esta rama.
 git clone cronicas-tres-coronas/historial.bundle /ruta/cronicas-tres-coronas && cd /ruta/cronicas-tres-coronas && npm ci
 ```
 
-Última actualización: entrega 1 cerrada (Emil la jugó en el S25). Siguiente: entrega 2.
+Última actualización: plan de la entrega 1b aprobado (personajes heroicos, `docs/planes/entrega-1b.md`). Siguiente: ejecutarlo en una sesión con internet.

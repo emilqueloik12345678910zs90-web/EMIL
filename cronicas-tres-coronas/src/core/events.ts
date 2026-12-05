@@ -8,6 +8,12 @@ export interface Vec2 {
   z: number;
 }
 
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface EventMap {
   // Mundo y tiempo
   horaCambiada: { hora: number; dia: number };
@@ -25,6 +31,27 @@ export interface EventMap {
   /** `jefeDe` = id de la mazmorra si el muerto es su jefe. */
   enemigoMuerto: { id: string; tipo: string; etiqueta: string; posicion: Vec2; jefeDe?: string };
   nivelSubido: { nivel: number; puntos: number };
+  /** Un golpe tocó a alguien en el mundo 3D (para efectos, sonido, sacudida). `tipo` = resultado de la tirada. */
+  golpeConectado: {
+    atacante: string;
+    objetivo: string;
+    dano: number;
+    critico: boolean;
+    tipo: 'golpe' | 'bloqueo' | 'esquiva';
+    posicion: Vec3;
+    /** true si el golpeado es el jugador. */
+    alJugador: boolean;
+  };
+  /** Un enemigo empieza a preparar un ataque: hay `tiempo` segundos para esquivar o bloquear. */
+  avisoAtaque: { atacante: string; tiempo: number; posicion: Vec3 };
+  esquivaIniciada: { quien: string; direccion: 'adelante' | 'atras' | 'izquierda' | 'derecha' };
+  /** `id` null = se suelta el objetivo. */
+  objetivoFijado: { id: string | null };
+  jugadorMuerto: { posicion: Vec3 };
+  jugadorReaparecio: { posicion: Vec3 };
+  /** Cambian vida, maná o aguante del jugador (la interfaz pinta las barras). */
+  recursosJugador: { vida: number; vidaMax: number; mana: number; manaMax: number; aguante: number; aguanteMax: number };
+  xpGanada: { cantidad: number; total: number; siguiente: number; motivo: string };
   habilidadMejorada: { habilidad: string; rango: number };
   // Misiones, diálogo y banderas
   dialogoElegido: { npc: string; mision?: string; opcion: number };

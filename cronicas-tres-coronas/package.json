@@ -15,16 +15,23 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "smoke": "tsx tools/smoke.ts",
-    "validate-content": "tsx tools/validate-content.ts"
+    "validate-content": "tsx tools/validate-content.ts",
+    "assets": "tsx tools/assets.ts"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "idb-keyval": "6.3.0",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "three-mesh-bvh": "0.10.0"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.7",
     "@types/three": "0.187.0",
+    "meshoptimizer": "1.3.0",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vite": "8.4.1",

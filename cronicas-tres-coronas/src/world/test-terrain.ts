@@ -130,3 +130,64 @@ export function crearTerreno(scene: THREE.Scene): GameModule & { mallas: THREE.O
     },
   };
 }
+
+// ---- Datos de obstáculos para las físicas (src/physics/world.ts) ----
+// Repite la misma colocación determinista que `crearTerreno` (misma semilla y mismo orden de tiradas), sin dibujar.
+// Si cambia la colocación de arriba, hay que cambiar esto igual (lo comprueba tests/unit/physics-terreno.test.ts).
+
+export type ObstaculoTerreno =
+  /** Cilindro vertical (troncos). Si `radioSuperior` difiere de `radio`, es un tronco de cono (torre). */
+  | { tipo: 'cilindro'; x: number; y: number; z: number; radio: number; radioSuperior?: number; mediaAltura: number }
+  /** Cono vertical (tejado de la torre). `y` es el centro. */
+  | { tipo: 'cono'; x: number; y: number; z: number; radio: number; mediaAltura: number }
+  /** Caja orientada en Y. */
+  | { tipo: 'caja'; x: number; y: number; z: number; medias: [number, number, number]; rotacionY: number }
+  /** Roca: dodecaedro de radio 1 con escala y giro (cuaternión x, y, z, w), como la InstancedMesh de piedras. */
+  | { tipo: 'roca'; x: number; y: number; z: number; escala: [number, number, number]; cuaternion: [number, number, number, number] };
+
+/** Obstáculos estáticos del terreno de prueba: troncos, piedras y la torre (con su tejado). */
+export function obstaculosTerreno(): ObstaculoTerreno[] {
+  const lista: ObstaculoTerreno[] = [];
+  let semilla = 12345;
+  const azar = (): number => {
+    semilla = (semilla * 16807) % 2147483647;
+    return semilla / 2147483647;
+  };
+  const lugarLibre = (): [number, number] => {
+    for (;;) {
+      const x = (azar() - 0.5) * (TAMANO - 20);
+      const z = (azar() - 0.5) * (TAMANO - 20);
+      if (Math.hypot(x, z) > 14 && Math.abs(x) > 4 && Math.abs(z) > 4) return [x, z];
+    }
+  };
+  // Árboles: tronco CylinderGeometry(0.25, 0.35, 2) escalado por e, centrado a y + e. Las copas no chocan.
+  for (let i = 0; i < 220; i++) {
+    const [x, z] = lugarLibre();
+    const e = 0.8 + azar() * 0.7;
+    azar(); // giro del árbol (no afecta al cilindro)
+    lista.push({ tipo: 'cilindro', x, y: alturaTerreno(x, z) + e, z, radio: 0.32 * e, mediaAltura: e });
+  }
+  const q = new THREE.Quaternion();
+  const eu = new THREE.Euler();
+  for (let i = 0; i < 70; i++) {
+    const [x, z] = lugarLibre();
+    const e = 0.4 + azar() * 1.4;
+    const ex = azar() * 3;
+    const ey = azar() * 3;
+    const ez = azar() * 3;
+    q.setFromEuler(eu.set(ex, ey, ez));
+    lista.push({
+      tipo: 'roca',
+      x,
+      y: alturaTerreno(x, z) + e * 0.3,
+      z,
+      escala: [e, e * 0.7, e],
+      cuaternion: [q.x, q.y, q.z, q.w],
+    });
+  }
+  // Torre: CylinderGeometry(2.2, 2.6, 9) en (16, h + 4.5, −16) y tejado ConeGeometry(3, 3.5) 6,2 m más arriba.
+  const hTorre = alturaTerreno(16, -16);
+  lista.push({ tipo: 'cilindro', x: 16, y: hTorre + 4.5, z: -16, radio: 2.6, radioSuperior: 2.2, mediaAltura: 4.5 });
+  lista.push({ tipo: 'cono', x: 16, y: hTorre + 4.5 + 6.2, z: -16, radio: 3, mediaAltura: 1.75 });
+  return lista;
+}

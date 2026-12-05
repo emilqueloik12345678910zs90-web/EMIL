@@ -1,0 +1,631 @@
+/* Sensación de combate: botones táctiles, barras, avisos y pantalla de muerte.
+   Pergamino, metal y oro contenido (docs/BIBLE.md). Usa las variables de styles.css. */
+
+:root {
+  --seguro-arriba: env(safe-area-inset-top, 0px);
+  --seguro-abajo: env(safe-area-inset-bottom, 0px);
+  --metal: radial-gradient(circle at 38% 30%, #4a4134 0%, #2a241c 55%, #17130e 100%);
+  --sangre: #c0401f;
+}
+
+/* ================================ Botones de combate ================================ */
+.botones-combate {
+  position: absolute;
+  right: calc(14px + var(--seguro-der));
+  bottom: calc(10px + var(--seguro-abajo));
+  width: 250px;
+  height: 250px;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.25s;
+}
+
+.botones-combate.oculto {
+  opacity: 0;
+}
+
+.botones-combate.oculto .bc {
+  pointer-events: none;
+}
+
+.bc {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--borde);
+  background: var(--metal);
+  color: var(--oro);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 240, 200, 0.12),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  opacity: 0.92;
+  transition:
+    transform 0.07s ease-out,
+    filter 0.07s ease-out,
+    box-shadow 0.15s;
+  -webkit-touch-callout: none;
+}
+
+.bc svg {
+  width: 56%;
+  height: 56%;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+
+.bc.pulsado {
+  transform: scale(0.9);
+  filter: brightness(1.45);
+}
+
+/* Anillo de luz que se expande al tocar. */
+.bc::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 224, 150, 0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bc.destello::after {
+  animation: bc-destello 0.32s ease-out;
+}
+
+@keyframes bc-destello {
+  0% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* Atacar: el grande, en la esquina del pulgar. */
+.bc-atacar {
+  right: 0;
+  bottom: 0;
+  width: 86px;
+  height: 86px;
+  border: 3px solid var(--oro);
+  background: radial-gradient(circle at 38% 30%, #5a4a30 0%, #2e261b 55%, #18130d 100%);
+  color: #f0d58c;
+  opacity: 0.95;
+}
+
+.bc-atacar svg {
+  width: 60%;
+  height: 60%;
+}
+
+/* El abanico: centro de Atacar en (43, 43) desde la esquina; los demás a ~102 px. */
+.bc-esquivar {
+  right: 114px;
+  bottom: 12px;
+  width: 62px;
+  height: 62px;
+}
+
+.bc-habilidad {
+  right: 82px;
+  bottom: 82px;
+  width: 68px;
+  height: 68px;
+  overflow: visible;
+}
+
+.bc-fijar {
+  right: 15px;
+  bottom: 117px;
+  width: 56px;
+  height: 56px;
+}
+
+.bc-pocion {
+  right: 34px;
+  bottom: 188px;
+  width: 50px;
+  height: 50px;
+}
+
+.bc-pocion svg {
+  width: 62%;
+  height: 62%;
+}
+
+.bc-nombre {
+  position: relative;
+  max-width: 60px;
+  font: 700 11px/1.05 var(--fuente-texto);
+  color: var(--tinta);
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+.bc-coste {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 11px;
+  border: 1px solid #a9c8f0;
+  background: radial-gradient(circle at 35% 30%, #6fa3ec, #24478f 75%);
+  font: 700 12px/20px var(--fuente-texto);
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.bc-recarga {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(rgba(8, 6, 4, 0.78) calc(var(--recarga, 0) * 360deg), transparent 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bc-habilidad.recargando .bc-recarga {
+  opacity: 1;
+}
+
+.bc.apagado {
+  filter: grayscale(0.85) brightness(0.6);
+}
+
+.bc.apagado.pulsado {
+  filter: grayscale(0.85) brightness(0.8);
+}
+
+.bc-habilidad.apagado .bc-coste {
+  background: radial-gradient(circle at 35% 30%, #6a6a72, #2c2c34 75%);
+  border-color: #8a8a92;
+}
+
+.bc-fijar.activo {
+  border-color: #ffd98a;
+  color: #fff3c8;
+  background: radial-gradient(circle at 38% 30%, #7a6232 0%, #3d311d 60%, #1d170e 100%);
+  box-shadow:
+    0 0 14px rgba(214, 178, 94, 0.85),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+}
+
+.bc-contador {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: #3a1a14;
+  font: 700 12px/18px var(--fuente-texto);
+  color: var(--tinta);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Cambiar héroe (pruebas): discreto arriba, área táctil 48 px aunque se vea pequeño. */
+.bc-heroe {
+  position: absolute;
+  top: calc(6px + var(--seguro-arriba));
+  right: calc(112px + var(--seguro-der));
+  height: 48px;
+  min-width: 48px;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  z-index: 20;
+}
+
+.bc-heroe > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px 0 7px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 178, 94, 0.35);
+  background: rgba(24, 21, 17, 0.55);
+  font: 600 12px var(--fuente-texto);
+  color: var(--tinta-suave);
+  opacity: 0.8;
+}
+
+.bc-heroe svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bc-heroe.pulsado > span {
+  background: rgba(214, 178, 94, 0.3);
+  color: var(--tinta);
+}
+
+/* ================================ Barras ================================ */
+.sensacion-capa {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.barras {
+  position: absolute;
+  top: calc(48px + var(--seguro-arriba));
+  left: calc(10px + var(--seguro-izq));
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.barras-nivel {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--oro);
+  background: var(--metal);
+  font: 700 17px var(--fuente-titulo);
+  color: #f0d58c;
+  text-shadow: 0 1px 2px #000;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.barras-nivel.brilla {
+  animation: nivel-brilla 1.4s ease-out;
+}
+
+@keyframes nivel-brilla {
+  0% {
+    box-shadow: 0 0 0 rgba(255, 215, 120, 0);
+    transform: scale(1);
+  }
+  15% {
+    box-shadow: 0 0 22px rgba(255, 215, 120, 1);
+    transform: scale(1.2);
+  }
+  100% {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    transform: scale(1);
+  }
+}
+
+.barras-pila {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 196px;
+  padding-top: 2px;
+}
+
+.barra {
+  position: relative;
+  height: 9px;
+  border-radius: 3px;
+  border: 1px solid rgba(214, 178, 94, 0.5);
+  background: rgba(10, 8, 6, 0.62);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.barra-relleno,
+.barra-fantasma {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.barra-relleno {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.barra-fantasma {
+  background: rgba(246, 226, 180, 0.8);
+}
+
+.barra-vida {
+  height: 15px;
+}
+
+.barra-vida .barra-relleno {
+  background: linear-gradient(#d9503f, #9a2218 60%, #7a1812);
+}
+
+.barra-texto {
+  position: absolute;
+  inset: 0;
+  font: 700 10.5px/13px var(--fuente-texto);
+  color: var(--tinta);
+  text-align: center;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 1px #000;
+}
+
+.barra-mana .barra-relleno {
+  background: linear-gradient(#5d93e0, #2a4d9a 65%);
+}
+
+.barra-mana .barra-fantasma {
+  background: rgba(190, 215, 255, 0.7);
+}
+
+.barra-aguante {
+  height: 6px;
+}
+
+.barra-aguante .barra-relleno {
+  background: linear-gradient(#b5c45a, #6f8a2c);
+}
+
+.barra-xp {
+  height: 4px;
+  margin-top: 1px;
+  border: none;
+  background: rgba(10, 8, 6, 0.5);
+}
+
+.barra-xp .barra-relleno {
+  background: linear-gradient(90deg, #a07a2a, #e0bc5a);
+}
+
+/* Objetivo fijado: arriba al centro, bajo el objetivo de misión. */
+.objetivo-fijado {
+  position: absolute;
+  top: calc(58px + var(--seguro-arriba));
+  left: 50%;
+  width: min(300px, 36vw);
+  padding: 4px 10px 7px;
+  transform: translateX(-50%) translateY(-4px);
+  text-align: center;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+
+.objetivo-fijado.visible {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+.objetivo-nombre {
+  margin-bottom: 3px;
+  font: 600 13px var(--fuente-titulo);
+  letter-spacing: 0.05em;
+  color: var(--tinta);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barra-enemigo {
+  height: 9px;
+}
+
+.barra-enemigo .barra-relleno {
+  background: linear-gradient(#c8402f, #7a1a12 70%);
+}
+
+/* ================================ Daño y vida baja ================================ */
+.pantalla-dano {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 110px 24px rgba(200, 24, 12, 0.9);
+}
+
+.pantalla-dano.activa {
+  animation: destello-dano 0.45s ease-out;
+}
+
+@keyframes destello-dano {
+  0% {
+    opacity: var(--intensidad, 0.7);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.vineta-critica {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 52%, rgba(120, 6, 4, 0.6) 100%);
+  transition: opacity 0.5s;
+}
+
+.vineta-critica.activa {
+  opacity: 1;
+  animation: latido 1.1s ease-in-out infinite;
+}
+
+@keyframes latido {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+/* ================================ Avisos flotantes ================================ */
+.aviso-flotante {
+  position: absolute;
+  top: 36%;
+  left: 50%;
+  min-width: 260px;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.aviso-flotante.activo {
+  animation: aviso var(--duracion-aviso, 2.5s) ease-out forwards;
+}
+
+.aviso-titulo {
+  font: 700 30px var(--fuente-titulo);
+  letter-spacing: 0.08em;
+  color: #f0d58c;
+  text-shadow:
+    0 2px 4px #000,
+    0 0 18px rgba(214, 178, 94, 0.55);
+}
+
+.aviso-flotante[data-tipo='habilidad'] .aviso-titulo,
+.aviso-flotante[data-tipo='info'] .aviso-titulo {
+  font-size: 21px;
+  color: var(--tinta);
+  text-shadow:
+    0 2px 4px #000,
+    0 0 10px rgba(0, 0, 0, 0.6);
+}
+
+.aviso-flotante[data-tipo='habilidad'] .aviso-titulo::before,
+.aviso-flotante[data-tipo='habilidad'] .aviso-titulo::after {
+  content: '◆';
+  margin: 0 10px;
+  font-size: 12px;
+  vertical-align: middle;
+  color: var(--oro);
+}
+
+.aviso-detalle {
+  margin-top: 2px;
+  font: 500 14px var(--fuente-texto);
+  color: var(--tinta-suave);
+  text-shadow: 0 1px 3px #000;
+}
+
+.aviso-detalle:empty {
+  display: none;
+}
+
+@keyframes aviso {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.85);
+  }
+  9% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  16% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -62%) scale(1);
+  }
+}
+
+/* ================================ Muerte ================================ */
+.pantalla-muerte {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, rgba(40, 10, 6, 0.55), rgba(8, 4, 3, 0.92) 75%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.9s ease,
+    visibility 0s linear 0.9s;
+}
+
+.pantalla-muerte.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.9s ease 0.4s,
+    visibility 0s;
+}
+
+.muerte-caja {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.muerte-titulo {
+  font: 700 46px var(--fuente-titulo);
+  letter-spacing: 0.14em;
+  color: #d0503a;
+  text-shadow:
+    0 3px 8px #000,
+    0 0 26px rgba(192, 64, 31, 0.55);
+}
+
+.muerte-texto {
+  max-width: 420px;
+  font: italic 500 15px var(--fuente-texto);
+  color: var(--tinta-suave);
+  text-shadow: 0 1px 3px #000;
+}
+
+.muerte-boton {
+  margin-top: 10px;
+  min-height: 52px;
+  padding: 0 30px;
+  border-radius: 6px;
+  border: 1px solid #6e5320;
+  background: linear-gradient(#f0d58c, #c39a45 55%, #9c7630);
+  font: 700 17px var(--fuente-titulo);
+  letter-spacing: 0.06em;
+  color: #241a0e;
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.muerte-boton:active {
+  filter: brightness(1.15);
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pantalla-dano.activa {
+    animation-duration: 0.2s;
+  }
+  .vineta-critica.activa {
+    animation: none;
+  }
+}

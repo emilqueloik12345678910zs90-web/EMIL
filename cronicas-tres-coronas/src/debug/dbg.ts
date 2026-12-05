@@ -2,11 +2,21 @@
 import type { QualityLevel } from '../core/events';
 import type { Services } from '../core/modules';
 import type { QualityManager } from '../core/quality';
-import type { Jugador } from '../actors/player-capsule';
+import type { ClassId } from '../content';
+import type { VarianteEsqueleto } from '../content/feel';
+import type { Combate } from '../combat/combate';
 import type { MotorMisiones } from '../sim/quests';
 import type { Personaje } from '../sim/state';
 import { darObjeto } from '../sim/effects';
-import type { Entrada } from '../ui/input';
+import type { Accion, Entrada } from '../ui/input';
+import { autotestCombate, autotestEsquiva } from './autotests/combate';
+
+/** Lo que __dbg necesita del jugador. */
+export interface JugadorDbg {
+  readonly pos: { x: number; y: number; z: number };
+  readonly recorrido: number;
+  teletransportar(x: number, z: number): void;
+}
 
 export interface Dbg {
   version: string;
@@ -21,7 +31,15 @@ export interface Dbg {
   mover(x: number, y: number): void;
   soltar(): void;
   calidad(n: QualityLevel): void;
-  spawn(...args: unknown[]): string;
+  /** Aparece un esqueleto ('guerrero' | 'picaro' | 'mago' | 'esbirro') en (x, z); por defecto, 4 m delante. */
+  spawn(variante?: VarianteEsqueleto, x?: number, z?: number, nivel?: number): string;
+  /** Pulsa una acción de combate como si se tocara su botón. */
+  pulsar(accion: Accion): void;
+  /** Cambia la clase (y el héroe) para probar los cinco estilos. */
+  clase(c: ClassId): void;
+  reaparecer(): void;
+  /** Lanza un autotest bajo demanda ('combate' | 'esquiva'); devuelve si pasó. */
+  autotest(nombre: 'combate' | 'esquiva'): Promise<boolean>;
   enterDungeon(...args: unknown[]): string;
   autotests: Record<string, 'PASS' | string>;
 }
@@ -34,7 +52,8 @@ declare global {
 
 export function instalarDbg(d: {
   s: Services;
-  jugador: Jugador | null;
+  jugador: JugadorDbg | null;
+  combate: Combate | null;
   entrada: Entrada;
   quality: QualityManager;
   personaje: Personaje;
@@ -56,6 +75,14 @@ export function instalarDbg(d: {
       llamadas: d.llamadas(),
       modulos: d.modulos(),
       personaje: d.personaje,
+      combate: d.combate
+        ? {
+            accion: d.combate.heroe.luchador.accion,
+            fijado: d.combate.heroe.fijado?.id ?? null,
+            enemigos: d.combate.enemigos.map((e) => ({ id: e.id, vida: e.vida, estado: e.mente.estado, x: e.posicion.x, z: e.posicion.z })),
+            registro: { ...d.combate.registro },
+          }
+        : null,
       misiones: d.misiones.estado,
     }),
     tp: (x, z) => d.jugador?.teletransportar(x, z),
@@ -74,7 +101,21 @@ export function instalarDbg(d: {
       d.entrada.forzado = null;
     },
     calidad: (n) => d.quality.setNivel(n),
-    spawn: pendiente('Aparecer enemigos', 1),
+    spawn: (variante = 'guerrero', x, z, nivel = 1) => {
+      const c = d.combate;
+      if (!c) return 'combate desactivado';
+      const h = c.heroe;
+      const px = x ?? h.pos.x - Math.sin(h.rumbo) * 4;
+      const pz = z ?? h.pos.z - Math.cos(h.rumbo) * 4;
+      return c.aparecer(variante, px, pz, nivel, false).id;
+    },
+    pulsar: (a) => d.entrada.pulsar(a),
+    clase: (c) => d.combate?.cambiarClase(c),
+    reaparecer: () => d.combate?.reaparecer(),
+    autotest: async (nombre) => {
+      if (!d.combate) return false;
+      return nombre === 'combate' ? autotestCombate(dbg, d.combate, d.s.bus) : autotestEsquiva(dbg, d.combate, d.s.bus);
+    },
     enterDungeon: pendiente('Entrar en mazmorras', 4),
     autotests: {},
   };

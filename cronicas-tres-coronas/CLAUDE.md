@@ -40,8 +40,16 @@ Panel de rendimiento: **F3** o botón «F3». Consola: `window.__dbg` (`estado()
 - `src/content/` **datos** (todo el mundo del juego). Los sistemas solo leen de aquí, vía `src/content/index.ts`.
 - `src/sim/` lógica pura (stats, progresión, combate, tiradas, efectos, misiones, horarios, rumores).
   **Nunca** importa `three` ni usa `window`/`document`/`Math.random` (lo comprueba una prueba).
-- `src/render/`, `src/world/`, `src/actors/`, `src/ui/`, `src/debug/` capas con Three.js y DOM.
-- `tools/` validador, smoke. `tests/unit/` Vitest, `tests/e2e/` Playwright.
+- `src/render/` render, cielo, cámara (`camera.ts`: colisión, fijado, sacudida); `src/render/vfx/` efectos de combate
+  (números, chispas, estela, ondas, proyectiles) con pools.
+- `src/world/` terreno y obstáculos. `src/physics/` Rapier: terreno, colisionadores, controlador de personaje.
+- `src/actors/` modelos KayKit: cargador, animador (estados → clips en `clips.ts`), armas en la mano.
+- `src/combat/` héroe (`heroe.ts`), esqueletos (`enemigo.ts`) y el módulo que resuelve golpes (`combate.ts`).
+  Las reglas (combo, esquiva, IA) viven en `src/sim/fighter.ts` y `src/sim/enemy-ai.ts`.
+- `src/ui/` HUD, entrada (joystick + acciones), botones de combate, barras. `src/audio/` sonido sintetizado.
+- `src/debug/` `__dbg`, panel F3, autotests. `bancos/` páginas sueltas de prueba por sistema (solo `npm run dev`).
+- Ajustes de sensación (velocidades, ventanas, pausas, IA): `src/content/feel.ts`, sin tocar sistemas.
+- `tools/` validador, smoke, `assets.ts` (recursos KayKit). `tests/unit/` Vitest, `tests/e2e/` Playwright.
 
 ## Reglas de trabajo
 
@@ -56,6 +64,23 @@ Panel de rendimiento: **F3** o botón «F3». Consola: `window.__dbg` (`estado()
 - Si dos correcciones seguidas fallan, para y replantea.
 - A Emil: preguntas cortas de opción múltiple con una recomendada; nunca le pidas leer código ni usar comandos.
   La sensación (movimiento, cámara, combate) solo la juzga él en el S25.
+
+## Estado actual (actualizar al cerrar cada entrega)
+
+- **Entrega 0 · Cimientos:** hecha en local (motor, todo el contenido del prototipo como datos, simulación probada,
+  escena de prueba). Puerta abierta: falta el repo `cronicas-tres-coronas` en GitHub y probar Pages en el S25.
+- **Entrega 1 · Héroe jugable:** en curso. Hechos y con pruebas: recursos KayKit (2,9 MB), actores animados, física
+  Rapier + cámara, botones/barras/efectos/sonido, reglas de combate e IA de esqueleto, módulo de combate.
+  **Siguiente:** integrar todo en `src/main.ts` (retirar `player-capsule.ts`), smoke/e2e con autotests `combate` y
+  `esquiva`, capturas, `docs/entregas/01.md`.
+- **Después:** entrega 2 (mundo y ciudades) según `SPEC.md`.
+
+## Contexto y registros
+
+- No leas registros enteros: si un error se repite en bucle, mira solo las primeras ~15 líneas
+  (`… 2>&1 | head -15`). Los scripts de prueba ya imprimen solo errores y un resumen.
+- No abras binarios ni generados (ver `.claudeignore`): `.glb`, capturas, `dist/`, `package-lock.json`.
+- Al cerrar una entrega, actualiza «Estado actual» para que una sesión nueva (o tras `/clear`) retome sin repreguntar.
 
 ## Subagentes (desde la entrega 1)
 

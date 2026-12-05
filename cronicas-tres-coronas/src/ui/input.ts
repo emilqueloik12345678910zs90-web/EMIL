@@ -9,6 +9,22 @@ export interface EstadoEntrada {
   correr: boolean;
 }
 
+/** Acciones de combate. Se «pulsan» (botón táctil o tecla) y el combate las consume una vez. */
+export type Accion = 'atacar' | 'esquivar' | 'habilidad' | 'fijar' | 'pocion';
+
+/** Teclas de escritorio: J atacar, K habilidad, L/Espacio esquivar, Tab fijar, H poción (Mayús = correr). */
+const TECLAS_ACCION: Record<string, Accion> = {
+  KeyJ: 'atacar',
+  KeyK: 'habilidad',
+  KeyL: 'esquivar',
+  Space: 'esquivar',
+  Tab: 'fijar',
+  KeyH: 'pocion',
+};
+
+/** Una pulsación caduca si nadie la consume en este tiempo (evita golpes «fantasma» tardíos). */
+const CADUCIDAD_ACCION = 0.35;
+
 const RADIO_JOYSTICK = 56;
 const SENSIBILIDAD_TACTIL = 0.0065;
 const SENSIBILIDAD_RATON = 0.004;
@@ -19,6 +35,8 @@ export class Entrada {
   forzado: { x: number; y: number } | null = null;
 
   private teclas = new Set<string>();
+  /** Edad (s) de cada acción pulsada y aún sin consumir. */
+  private readonly pendientes = new Map<Accion, number>();
   private readonly salidaGiro = { yaw: 0, pitch: 0 };
   private joy = { id: -1, ox: 0, oy: 0, x: 0, y: 0 };
   private mira = { id: -1, x: 0, y: 0 };
@@ -46,6 +64,11 @@ export class Entrada {
     on(zona, 'touchcancel', (e) => this.touchEnd(e));
     on(window, 'keydown', (e) => {
       this.teclas.add(e.code);
+      const accion = TECLAS_ACCION[e.code];
+      if (accion && !e.repeat) {
+        if (e.code === 'Tab' || e.code === 'Space') e.preventDefault();
+        this.pulsar(accion);
+      }
     });
     on(window, 'keyup', (e) => {
       this.teclas.delete(e.code);
@@ -66,8 +89,27 @@ export class Entrada {
     on(window, 'blur', () => this.teclas.clear());
   }
 
-  /** Actualiza `estado.mover`. Llamar una vez por paso de simulación. */
-  actualizar(): void {
+  /** Registra una acción (botón táctil, tecla, autotest). */
+  pulsar(accion: Accion): void {
+    this.pendientes.set(accion, 0);
+  }
+
+  /** Devuelve true (una sola vez) si la acción está pulsada y sin consumir. */
+  consumir(accion: Accion): boolean {
+    return this.pendientes.delete(accion);
+  }
+
+  /** ¿Hay una acción pendiente, sin consumirla? (para encadenar combos). */
+  pendiente(accion: Accion): boolean {
+    return this.pendientes.has(accion);
+  }
+
+  /** Actualiza `estado.mover` y caduca acciones viejas. Llamar una vez por paso de simulación. */
+  actualizar(dt = 1 / 30): void {
+    for (const [a, edad] of this.pendientes) {
+      if (edad + dt > CADUCIDAD_ACCION) this.pendientes.delete(a);
+      else this.pendientes.set(a, edad + dt);
+    }
     const m = this.estado.mover;
     if (this.forzado) {
       m.x = this.forzado.x;

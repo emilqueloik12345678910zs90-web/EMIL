@@ -1,0 +1,17 @@
+# Archivos que Claude no debe leer en búsquedas generales (pesados, generados o binarios).
+node_modules/
+dist/
+assets-raw/
+public/assets/
+test-results/
+playwright-report/
+docs/screenshots/
+package-lock.json
+*.glb
+*.gltf
+*.bin
+*.png
+*.jpg
+*.log
+# Mapas grandes de Tiled u otros editores, si llegan.
+public/**/*.json

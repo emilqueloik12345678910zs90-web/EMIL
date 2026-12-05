@@ -15,6 +15,8 @@ const ALTO_RAYO = 500;
 export interface OpcionesFisica {
   /** Crea el terreno de prueba y sus obstáculos en `init` (por defecto true). */
   terrenoDePrueba?: boolean;
+  /** Altura de respaldo donde todavía no hay celda de terreno cargada (la función pura del mundo). */
+  altura?: (x: number, z: number) => number;
 }
 
 /** Fisica con extras para bancos y pruebas. */
@@ -41,6 +43,16 @@ export function crearFisica(opciones: OpcionesFisica = {}): FisicaRapier {
   let sucio = false;
   let numEstaticos = 0;
   const personajes = new Set<CuerpoInterno>();
+  /** Celdas de terreno (heightfield por celda, entrega 2) y colisionadores agrupados para poder quitarlos. */
+  const celdas = new Map<string, { c: RAPIER.Collider; x0: number; z0: number; tam: number }>();
+  const grupos = new Map<string, RAPIER.Collider[]>();
+  const alturaRespaldo = opciones.altura ?? alturaTerreno;
+  const enGrupo = (grupo: string | undefined, c: RAPIER.Collider): void => {
+    if (!grupo) return;
+    let l = grupos.get(grupo);
+    if (!l) grupos.set(grupo, (l = []));
+    l.push(c);
+  };
   // Temporales reutilizados (cero asignaciones por consulta).
   const bola = new RAPIER.Ball(0.4);
   const ROT_NULA = { x: 0, y: 0, z: 0, w: 1 };
@@ -217,7 +229,16 @@ export function crearFisica(opciones: OpcionesFisica = {}): FisicaRapier {
       return hit ? hit.time_of_impact : null;
     },
     alturaSuelo(x, z) {
-      if (!terreno) return alturaTerreno(x, z);
+      let col: RAPIER.Collider | null = terreno;
+      if (celdas.size) {
+        col = null;
+        for (const t of celdas.values())
+          if (x >= t.x0 && x <= t.x0 + t.tam && z >= t.z0 && z <= t.z0 + t.tam) {
+            col = t.c;
+            break;
+          }
+      }
+      if (!col) return alturaRespaldo(x, z);
       const o = rayo.origin;
       o.x = x;
       o.y = ALTO_RAYO;
@@ -227,19 +248,37 @@ export function crearFisica(opciones: OpcionesFisica = {}): FisicaRapier {
       d.y = -1;
       d.z = 0;
       // Directo contra el colisionador del terreno: no depende de la fase amplia.
-      const t = terreno.castRay(rayo, ALTO_RAYO * 2, true);
-      return t >= 0 ? ALTO_RAYO - t : alturaTerreno(x, z);
+      const t = col.castRay(rayo, ALTO_RAYO * 2, true);
+      return t >= 0 ? ALTO_RAYO - t : alturaRespaldo(x, z);
     },
-    anadirCaja(centro, medias, rotacionY = 0) {
+    anadirTerrenoCelda(clave, x0, z0, tam, n, alturas) {
+      fisica.quitarGrupo(clave);
+      const c = anadirEstatico(RAPIER.ColliderDesc.heightfield(n, n, alturas, { x: tam, y: 1, z: tam }).setTranslation(x0 + tam / 2, 0, z0 + tam / 2));
+      celdas.set(clave, { c, x0, z0, tam });
+      enGrupo(clave, c);
+    },
+    anadirMalla(vertices, indices, grupo) {
+      enGrupo(grupo, anadirEstatico(RAPIER.ColliderDesc.trimesh(vertices, indices)));
+    },
+    quitarGrupo(grupo) {
+      const l = grupos.get(grupo);
+      if (!l) return;
+      for (const c of l) if (mundo) mundo.removeCollider(c, false);
+      numEstaticos -= l.length;
+      grupos.delete(grupo);
+      celdas.delete(grupo);
+      sucio = true;
+    },
+    anadirCaja(centro, medias, rotacionY = 0, grupo) {
       const desc = RAPIER.ColliderDesc.cuboid(medias.x, medias.y, medias.z).setTranslation(centro.x, centro.y, centro.z);
       if (rotacionY !== 0) {
         const s = Math.sin(rotacionY / 2);
         desc.setRotation({ x: 0, y: s, z: 0, w: Math.cos(rotacionY / 2) });
       }
-      anadirEstatico(desc);
+      enGrupo(grupo, anadirEstatico(desc));
     },
-    anadirCilindro(centro, radio, mediaAltura) {
-      anadirEstatico(RAPIER.ColliderDesc.cylinder(mediaAltura, radio).setTranslation(centro.x, centro.y, centro.z));
+    anadirCilindro(centro, radio, mediaAltura, grupo) {
+      enGrupo(grupo, anadirEstatico(RAPIER.ColliderDesc.cylinder(mediaAltura, radio).setTranslation(centro.x, centro.y, centro.z)));
     },
     sincronizar,
     dispose() {
@@ -249,6 +288,8 @@ export function crearFisica(opciones: OpcionesFisica = {}): FisicaRapier {
       mundo?.free();
       mundo = null;
       terreno = null;
+      celdas.clear();
+      grupos.clear();
       controlador = null;
       numEstaticos = 0;
       (fisica as { listo: boolean }).listo = false;

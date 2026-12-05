@@ -36,7 +36,20 @@ export interface Fisica extends GameModule {
   esfera(origen: THREE.Vector3, direccion: THREE.Vector3, maximo: number, radio: number): number | null;
   /** Altura del suelo en (x, z) según el colisionador de terreno. */
   alturaSuelo(x: number, z: number): number;
-  /** Añade un colisionador estático (caja) para obstáculos del mundo. */
-  anadirCaja(centro: THREE.Vector3, medias: THREE.Vector3, rotacionY?: number): void;
-  anadirCilindro(centro: THREE.Vector3, radio: number, mediaAltura: number): void;
+  /**
+   * Añade un colisionador estático (caja) para obstáculos del mundo. `grupo` (p. ej. la clave de la celda) permite
+   * quitarlo después con `quitarGrupo`.
+   */
+  anadirCaja(centro: THREE.Vector3, medias: THREE.Vector3, rotacionY?: number, grupo?: string): void;
+  anadirCilindro(centro: THREE.Vector3, radio: number, mediaAltura: number, grupo?: string): void;
+  /** Malla estática (muralla, escaleras, puentes): vértices xyz en mundo e índices de triángulos. */
+  anadirMalla(vertices: Float32Array, indices: Uint32Array, grupo?: string): void;
+  /**
+   * Terreno de una celda (entrega 2): heightfield de `n`×`n` cuadros sobre el cuadrado [x0, x0+tam]×[z0, z0+tam].
+   * `alturas` tiene (n+1)² valores con la convención de Rapier: índice = fila + columna·(n+1), filas a lo largo de Z
+   * y columnas a lo largo de X. Sustituye a la celda anterior con la misma clave. Se quita con `quitarGrupo(clave)`.
+   */
+  anadirTerrenoCelda(clave: string, x0: number, z0: number, tam: number, n: number, alturas: Float32Array): void;
+  /** Quita todos los colisionadores añadidos con ese grupo (o la celda de terreno con esa clave). */
+  quitarGrupo(grupo: string): void;
 }

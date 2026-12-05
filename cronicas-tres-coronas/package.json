@@ -18,13 +18,17 @@
     "validate-content": "tsx tools/validate-content.ts",
     "assets": "tsx tools/assets.ts",
     "assets:heroes": "tsx tools/heroes.ts",
-    "paquete": "tsx tools/paquete.ts"
+    "paquete": "tsx tools/paquete.ts",
+    "assets:naturaleza": "tsx tools/mundo-naturaleza.ts",
+    "assets:edificios": "tsx tools/mundo-edificios.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
     "idb-keyval": "6.3.0",
+    "postprocessing": "^6.39.6",
     "three": "0.187.0",
-    "three-mesh-bvh": "0.10.0"
+    "three-mesh-bvh": "0.10.0",
+    "three.quarks": "^0.18.0"
   },
   "devDependencies": {
     "@gltf-transform/core": "4.5.1",

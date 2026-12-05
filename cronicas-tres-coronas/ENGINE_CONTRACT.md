@@ -150,3 +150,30 @@ Modelos heroicos (1b): el animador sigue pidiendo nombres de clip KayKit; `clips
 Universal Animation Library y los reajusta a la duración KayKit (así `feel.ts` no cambia).
 
 `locomocion()` del animador corta un clip de una vez: solo se llama cuando el héroe/enemigo está libre.
+
+## Entrega 2: mundo abierto
+
+Contratos escritos antes de repartir el trabajo; los subagentes solo se hablan a través de ellos.
+
+| Pieza | Contrato | Implementación |
+| --- | --- | --- |
+| Celdas, biomas, clima, consultas | `src/core/mundo.ts` (`TAM_CELDA = 128`, `MundoAbierto`, `ProveedorCelda`, `ConsultaMundo`) | `src/world/terreno/` |
+| Ids de modelos del mundo | `src/core/catalogo-mundo.ts` (`EDIFICIOS`, `MURALLA`, `OBJETOS`, `NATURALEZA`, `SUELOS`) | `tools/mundo-edificios.ts`, `tools/mundo-naturaleza.ts` → `public/assets/mundo/` |
+| Datos del mapa | `src/content/mundo.ts` (regiones, río, lago, Pico, recorridos de caminos, lugares, planos de pueblos) | lo leen `terreno` y `pueblos` |
+| Tabla de luz | `src/content/luz.ts` (de la Biblia) | `src/render/sky.ts` y `src/render/post.ts` |
+| Física por celda | `Fisica.anadirTerrenoCelda / anadirMalla / quitarGrupo`, `anadirCaja/anadirCilindro(…, grupo)` | `src/physics/world.ts` |
+| Clima | `Clima` + evento `climaCambiado` | `src/render/vfx/clima/` (three.quarks) |
+
+Eventos nuevos: `celdaCargada {i, j, nivel}`, `celdaLiberada {i, j}`, `regionCambiada {region, bioma}`,
+`climaCambiado {clima, intensidad}`.
+
+Reglas del mundo:
+
+- **Streaming:** 3 × 3 celdas con detalle y 5 × 5 con LOD bajo alrededor del jugador; el anillo del horizonte
+  (montañas del borde y Pico Ceniciento) siempre cargado. La carga se reparte en fotogramas (≤ 8 ms por fotograma).
+- **Proveedores:** quien pone cosas por celda (`pueblos`, vegetación) implementa `ProveedorCelda` y lo registra en
+  el `MundoAbierto`. Al liberar una celda se quitan sus mallas y su grupo de física (`quitarGrupo('celda:i,j')`).
+- **Dibujo:** casas en InstancedMesh por variante y material; edificios con nombre fusionados; vegetación una llamada
+  por especie y celda; impostores a lo lejos. Presupuesto: Castelvar ≤ 300 llamadas, aldeas ≤ 200, campo ≤ 150.
+- **Altura:** todo lo que se coloca en el suelo pregunta `consulta.altura(x, z)`; los pueblos y caminos aplanan el
+  terreno a través de `src/content/mundo.ts` (explanadas), no con mallas propias.

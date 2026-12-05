@@ -19,6 +19,12 @@ export interface EventMap {
   horaCambiada: { hora: number; dia: number };
   jugadorMovido: { x: number; z: number };
   zonaEntrada: { zona: string; tipo: 'asentamiento' | 'mazmorra' | 'region' | 'campamento' };
+  /** Streaming del mundo abierto (entrega 2). */
+  celdaCargada: { i: number; j: number; nivel: 'detalle' | 'lejos' };
+  celdaLiberada: { i: number; j: number };
+  /** El jugador cruza a otra región o bioma (luz y clima se ajustan). */
+  regionCambiada: { region: string; bioma: string };
+  climaCambiado: { clima: string; intensidad: number };
   // NPC
   npcLlego: { npc: string; lugar: string };
   npcHablo: { npc: string; texto: string };

@@ -73,11 +73,12 @@ Panel de rendimiento: **F3** o botón «F3». Consola: `window.__dbg` (`estado()
 - **Entrega 1 · Héroe jugable:** ✅ cerrada. Emil la jugó en el S25 con el HTML único (`npm run paquete`): fluido,
   movimiento/cámara/combate bien. Ajustes futuros de sensación: `src/content/feel.ts`.
 - **Cómo prueba Emil:** mientras no haya repo + Pages, con `npm run paquete` (HTML único que abre sin servidor).
-- **Entrega 1b · Personajes heroicos:** hecha en local (`docs/entregas/01b.md`); **pendiente de que Emil la pruebe
-  en el S25**. Héroes Quaternius CC0 (7–8 cabezas) con trajes Explorador/Campesino recoloreados y cabezas de raza
-  (orco y dracónido «más bestias», elegido por Emil). Esqueletos siguen siendo KayKit.
-  Regenerar: `npm run assets:heroes [id…|animaciones|armas]` (packs en `assets-raw/quaternius/`, no van a git).
-  Banco: `bancos/heroicos.html?fila=clases|razas|par`.
+- **Entrega 1b · Personajes heroicos:** hecha en local con correcciones de cierre (`docs/entregas/01b.md`);
+  **pendiente de que Emil la pruebe en el S25**. Héroes y **enemigos** Quaternius CC0 (7–8 cabezas): esqueletos con
+  huesos generados por código (`tools/piezas-procedurales.ts`), bandido y orco; ningún modelo KayKit en el juego.
+  Capas por clase, cámara más cerca, noche con luna y relleno (`src/render/sky.ts`). Enemigos: `ENEMIGOS` en
+  `src/content/feel.ts`. Regenerar: `npm run assets:heroes [id…|animaciones|armas]` (packs en
+  `assets-raw/quaternius/`, no van a git). Banco: `bancos/heroicos.html?fila=clases|razas|enemigos|par`.
 - **Siguiente: entrega 2 · Mundo** (si Emil da el visto bueno a la 1b en el S25). Si existe el repo
   `cronicas-tres-coronas`, subir el historial (`historial.bundle` en la copia de seguridad).
 

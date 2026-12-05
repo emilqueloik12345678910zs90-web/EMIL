@@ -4,7 +4,8 @@
 // Datos puros: sin three ni DOM.
 
 export type CuerpoHeroico = 'hombre' | 'mujer';
-export type RazaHeroica = 'humano' | 'elfo' | 'enano' | 'orco' | 'mediano' | 'draconido';
+/** `esqueleto`: no-muerto; sin carne, huesos generados por la tubería sobre el mismo esqueleto de animación. */
+export type RazaHeroica = 'humano' | 'elfo' | 'enano' | 'orco' | 'mediano' | 'draconido' | 'esqueleto';
 
 /**
  * Piezas de traje de *Modular Character Outfits – Fantasy* (versión gratuita: Explorador y Campesino).
@@ -62,6 +63,8 @@ export interface RecetaHeroica {
   piezas: readonly PiezaTraje[];
   pelo: readonly PiezaPelo[];
   piel?: TonoPiel;
+  /** Capa a la espalda (color RGB 0–255): se reconoce la clase de lejos. */
+  capa?: readonly [number, number, number];
   tintes?: {
     explorador?: Tinte;
     campesino?: Tinte;
@@ -77,6 +80,7 @@ export const PIEL_POR_RAZA: Readonly<Record<RazaHeroica, Tinte | null>> = {
   mediano: null,
   orco: { matiz: 70, saturacion: 0.75, brillo: 0.85 },
   draconido: { matiz: -12, saturacion: 1.25, brillo: 0.85 },
+  esqueleto: null,
 };
 
 /**
@@ -98,6 +102,7 @@ export const ESCALAS_RAZA: Readonly<Record<RazaHeroica, EscalaRaza>> = {
   orco: { total: 1.12, hombros: 1.2, piernas: 1, torso: 1.1 },
   mediano: { total: 0.72, hombros: 0.95, piernas: 0.9, torso: 1 },
   draconido: { total: 1.08, hombros: 1.1, piernas: 1, torso: 1.05 },
+  esqueleto: { total: 1, hombros: 1, piernas: 1, torso: 1 },
 };
 
 export const RECETAS_HEROICAS = {
@@ -109,6 +114,7 @@ export const RECETAS_HEROICAS = {
     piel: 'clara',
     piezas: ['explorador.brazos', 'explorador.brazales', 'explorador.torso', 'explorador.cinturones', 'explorador.piernas', 'explorador.botas', 'explorador.hombreras'],
     pelo: ['Hair_Buzzed', 'Hair_Beard'],
+    capa: [128, 26, 24],
     tintes: { explorador: { matiz: -25, saturacion: 0.35, brillo: 0.9 }, pelo: PELO.castano },
   },
   'heroe-mago': {
@@ -116,9 +122,10 @@ export const RECETAS_HEROICAS = {
     cuerpo: 'mujer',
     raza: 'humano',
     piel: 'clara',
-    piezas: ['campesino.brazos', 'campesino.torso', 'campesino.piernas', 'campesino.pies'],
+    piezas: ['campesino.brazos', 'campesino.torso', 'campesino.piernas', 'campesino.pies', 'explorador.cinturones'],
     pelo: ['Hair_Long'],
-    tintes: { campesino: { matiz: 200, saturacion: 1.4, brillo: 0.85 }, pelo: PELO.platino },
+    capa: [36, 46, 118],
+    tintes: { campesino: { matiz: 200, saturacion: 1.4, brillo: 0.85 }, explorador: { matiz: 30, saturacion: 1.2, brillo: 1.1 }, pelo: PELO.platino },
   },
   'heroe-picaro': {
     nombre: 'Pícaro',
@@ -127,6 +134,7 @@ export const RECETAS_HEROICAS = {
     piel: 'oscura',
     piezas: ['explorador.brazos', 'explorador.brazales', 'explorador.torso', 'explorador.cinturones', 'explorador.piernas', 'explorador.botas', 'explorador.capucha'],
     pelo: ['Hair_SimpleParted'],
+    capa: [34, 34, 40],
     tintes: { explorador: { matiz: 0, saturacion: 0.15, brillo: 0.55 }, pelo: PELO.negro },
   },
   'heroe-explorador': {
@@ -136,6 +144,7 @@ export const RECETAS_HEROICAS = {
     piel: 'clara',
     piezas: ['explorador.brazos', 'explorador.brazales', 'explorador.torso', 'explorador.cinturones', 'explorador.piernas', 'explorador.botas', 'explorador.capucha', 'explorador.hombreras'],
     pelo: ['Hair_Long'],
+    capa: [50, 82, 40],
     tintes: { pelo: PELO.pelirrojo },
   },
   'heroe-clerigo': {
@@ -145,6 +154,7 @@ export const RECETAS_HEROICAS = {
     piel: 'oscura',
     piezas: ['campesino.brazos', 'campesino.torso', 'campesino.piernas', 'explorador.botas', 'explorador.hombreras', 'explorador.cinturones'],
     pelo: ['Hair_SimpleParted', 'Hair_Beard'],
+    capa: [222, 212, 186],
     tintes: {
       campesino: { matiz: 15, saturacion: 0.3, brillo: 1.35 },
       explorador: { matiz: 10, saturacion: 1.2, brillo: 1.1 },
@@ -157,6 +167,29 @@ export const RECETAS_HEROICAS = {
   'raza-enano': { nombre: 'Enano', cuerpo: 'hombre', raza: 'enano', piel: 'clara', piezas: ['campesino.brazos', 'campesino.torso', 'campesino.piernas', 'campesino.pies'], pelo: ['Hair_Buzzed', 'Hair_Beard'], tintes: { pelo: PELO.pelirrojo } },
   'raza-orco': { nombre: 'Orco', cuerpo: 'hombre', raza: 'orco', piel: 'clara', piezas: ['campesino.brazos', 'campesino.torso', 'campesino.piernas', 'campesino.pies'], pelo: ['Hair_Buzzed'], tintes: { pelo: PELO.negro } },
   'raza-draconido': { nombre: 'Dracónido', cuerpo: 'hombre', raza: 'draconido', piel: 'clara', piezas: ['campesino.brazos', 'campesino.torso', 'campesino.piernas', 'campesino.pies'], pelo: [] },
+  // Enemigos (proporciones realistas, mismo esqueleto y animaciones que el héroe).
+  'enemigo-esqueleto-guerrero': { nombre: 'Esqueleto guerrero', cuerpo: 'hombre', raza: 'esqueleto', piezas: ['explorador.hombreras'], pelo: [], tintes: { explorador: { matiz: 15, saturacion: 0.5, brillo: 0.55 } } },
+  'enemigo-esqueleto-picaro': { nombre: 'Esqueleto pícaro', cuerpo: 'hombre', raza: 'esqueleto', piezas: ['explorador.brazales'], pelo: [], tintes: { explorador: { matiz: 0, saturacion: 0.3, brillo: 0.5 } } },
+  'enemigo-esqueleto-mago': { nombre: 'Esqueleto mago', cuerpo: 'hombre', raza: 'esqueleto', piezas: ['explorador.capucha'], pelo: [], capa: [58, 30, 70], tintes: { explorador: { matiz: 230, saturacion: 0.7, brillo: 0.45 } } },
+  'enemigo-esqueleto-esbirro': { nombre: 'Esqueleto', cuerpo: 'hombre', raza: 'esqueleto', piezas: [], pelo: [] },
+  'enemigo-bandido': {
+    nombre: 'Bandido',
+    cuerpo: 'hombre',
+    raza: 'humano',
+    piel: 'clara',
+    piezas: ['explorador.brazos', 'explorador.torso', 'explorador.cinturones', 'explorador.piernas', 'explorador.botas', 'explorador.capucha'],
+    pelo: ['Hair_Buzzed', 'Hair_Beard'],
+    tintes: { explorador: { matiz: -85, saturacion: 0.8, brillo: 0.62 }, pelo: PELO.negro },
+  },
+  'enemigo-orco': {
+    nombre: 'Orco renegado',
+    cuerpo: 'hombre',
+    raza: 'orco',
+    piel: 'clara',
+    piezas: ['campesino.brazos', 'explorador.torso', 'explorador.cinturones', 'explorador.piernas', 'explorador.botas', 'explorador.hombreras', 'explorador.brazales'],
+    pelo: ['Hair_Buzzed'],
+    tintes: { explorador: { matiz: -70, saturacion: 0.25, brillo: 0.5 }, campesino: { matiz: 0, saturacion: 0.6, brillo: 0.5 }, pelo: PELO.negro },
+  },
 } as const satisfies Record<string, RecetaHeroica>;
 
 export type IdHeroico = keyof typeof RECETAS_HEROICAS;

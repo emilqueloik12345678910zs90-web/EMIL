@@ -40,6 +40,7 @@ import {
   type Tinte,
 } from '../src/content/personajes-heroicos';
 import { CLIPS_HEROICOS } from '../src/actors/clips-heroicos';
+import { capaProcedural, esqueletoProcedural, type PiezaProcedural } from './piezas-procedurales';
 
 const RAW = 'assets-raw/quaternius';
 const UBC = `${RAW}/ubc/Universal Base Characters[Standard]`;
@@ -96,7 +97,7 @@ function mallasDePieza(p: PiezaTraje, cuerpo: 'hombre' | 'mujer'): { archivo: st
 // ---------------------------------------------------------------------------------------------------------------
 // Atlas
 
-type Celda = 'explorador' | 'campesino' | 'cara' | 'manos' | 'pelo1' | 'pelo2' | 'ojos' | 'cuerno' | 'colmillo';
+type Celda = 'explorador' | 'campesino' | 'cara' | 'manos' | 'pelo1' | 'pelo2' | 'ojos' | 'cuerno' | 'colmillo' | 'hueso' | 'cuenca' | 'capa';
 /** Celdas en fracciones del atlas (x, y, ancho, alto); origen arriba a la izquierda, como las UV de glTF. */
 const CELDAS: Record<Celda, [number, number, number, number]> = {
   explorador: [0, 0, 0.5, 0.5],
@@ -108,10 +109,15 @@ const CELDAS: Record<Celda, [number, number, number, number]> = {
   ojos: [0.75, 0.75, 0.125, 0.125],
   cuerno: [0.875, 0.75, 0.0625, 0.0625],
   colmillo: [0.9375, 0.75, 0.0625, 0.0625],
+  cuenca: [0.875, 0.8125, 0.0625, 0.0625],
+  hueso: [0.75, 0.875, 0.125, 0.125],
+  capa: [0.875, 0.875, 0.125, 0.125],
 };
-const COLORES_PLANOS: Partial<Record<Celda, [number, number, number]>> = {
+const COLORES_PLANOS: Partial<Record<Celda, readonly [number, number, number]>> = {
   cuerno: [58, 44, 36],
   colmillo: [226, 214, 182],
+  hueso: [206, 196, 170],
+  cuenca: [22, 18, 16],
 };
 
 function celdaDeMaterial(nombre: string): Celda {
@@ -191,7 +197,7 @@ async function celdaImagen(
   fuente: string | undefined,
   w: number,
   h: number,
-  relleno: [number, number, number],
+  relleno: readonly [number, number, number],
   tinte?: TinteCelda | null,
 ): Promise<Buffer> {
   if (!fuente || !existsSync(fuente)) {
@@ -233,6 +239,7 @@ async function construirAtlas(
   tintes: Partial<Record<Celda, TinteCelda | null>>,
   lado: number,
   tipo: 'color' | 'normal' | 'orm',
+  planos: Partial<Record<Celda, readonly [number, number, number]>> = {},
 ): Promise<Buffer> {
   const capas: OverlayOptions[] = [];
   for (const [celda, f] of usadas) {
@@ -240,7 +247,7 @@ async function construirAtlas(
     const W = Math.round(w * lado);
     const H = Math.round(h * lado);
     let buf: Buffer;
-    if (tipo === 'color') buf = await celdaImagen(f.color, W, H, COLORES_PLANOS[celda] ?? [128, 128, 128], tintes[celda]);
+    if (tipo === 'color') buf = await celdaImagen(f.color, W, H, planos[celda] ?? COLORES_PLANOS[celda] ?? [128, 128, 128], tintes[celda]);
     else if (tipo === 'normal') buf = await celdaImagen(f.normal, W, H, [128, 128, 255]);
     else buf = await celdaORM(f, W, H);
     capas.push({ input: buf, left: Math.round(x * lado), top: Math.round(y * lado) });
@@ -583,6 +590,43 @@ function anadirPieza(acc: Acumulado, maestro: Maestro, pieza: ReturnType<typeof 
   for (const k of pieza.idx) acc.idx.push(base + k);
 }
 
+/** Pieza generada por código (huesos, capa): ya está en el espacio de reposo del maestro. */
+function anadirProcedural(acc: Acumulado, maestro: Maestro, pieza: PiezaProcedural): void {
+  const [cx, cy, cw, ch] = CELDAS[pieza.celda];
+  const base = acc.pos.length / 3;
+  for (let i = 0; i < pieza.pos.length; i++) {
+    const p = pieza.pos[i]!;
+    const nn = pieza.nor[i]!;
+    acc.pos.push(p.x, p.y, p.z);
+    acc.nor.push(nn.x, nn.y, nn.z);
+    acc.uv.push(cx + cw * 0.5, cy + ch * 0.5);
+    const pesos = pieza.pesos[i]!;
+    const j = [0, 0, 0, 0];
+    const w = [0, 0, 0, 0];
+    pesos.forEach(([nombre, peso], k) => {
+      const idx = maestro.porNombre.get(nombre);
+      if (idx === undefined) throw new Error(`Hueso ${nombre} no está en el maestro`);
+      j[k] = idx;
+      w[k] = peso;
+    });
+    acc.jnt.push(...j);
+    acc.wgt.push(...w);
+  }
+  // Orientación: cada triángulo mira hacia donde apuntan sus normales (el material es de doble cara y, si el orden
+  // estuviera al revés, three invertiría la normal y la pieza se vería iluminada desde dentro).
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  for (let t = 0; t < pieza.idx.length; t += 3) {
+    const [a, b, c] = [pieza.idx[t]!, pieza.idx[t + 1]!, pieza.idx[t + 2]!];
+    e1.subVectors(pieza.pos[b]!, pieza.pos[a]!);
+    e2.subVectors(pieza.pos[c]!, pieza.pos[a]!);
+    const geo = e1.cross(e2);
+    const media = pieza.nor[a]!.clone().add(pieza.nor[b]!).add(pieza.nor[c]!);
+    if (geo.dot(media) < 0) acc.idx.push(base + a, base + c, base + b);
+    else acc.idx.push(base + a, base + b, base + c);
+  }
+}
+
 /** Primitivas con piel de un documento, con su piel y su celda. */
 function primitivasDe(doc: Document, mallas?: string[]): { prim: Primitive; skin: Skin; malla: string; material: string }[] {
   const out: { prim: Primitive; skin: Skin; malla: string; material: string }[] = [];
@@ -627,7 +671,20 @@ async function exportarHeroe(id: IdHeroico, receta: RecetaHeroica): Promise<Medi
   const rutaCuerpo = `${CUERPOS}/Superhero_${G}_FullBody.gltf`;
   const docCuerpo = await leer(rutaCuerpo);
   const sinCejas = receta.raza === 'draconido';
-  for (const { prim, skin, material } of primitivasDe(docCuerpo)) {
+  const huesos = receta.raza === 'esqueleto';
+  const reposo = (n: string): THREE.Vector3 => {
+    const i = maestro.porNombre.get(n);
+    if (i === undefined) throw new Error(`Hueso ${n} no está en el maestro`);
+    return new THREE.Vector3().setFromMatrixPosition(maestro.reposo[i]!);
+  };
+  if (huesos) {
+    // No-muerto: sin carne; huesos generados sobre el esqueleto de animación.
+    for (const pz of esqueletoProcedural(reposo)) {
+      if (!usadas.has(pz.celda)) usadas.set(pz.celda, { metal: 0, rugoso: pz.celda === 'hueso' ? 0.7 : 1 });
+      anadirProcedural(acc, maestro, pz);
+    }
+  }
+  for (const { prim, skin, material } of huesos ? [] : primitivasDe(docCuerpo)) {
     if (sinCejas && material.startsWith('MI_Hair')) continue;
     const celda = await usar(rutaCuerpo, material);
     const esPiel = celda === 'cara';
@@ -646,6 +703,11 @@ async function exportarHeroe(id: IdHeroico, receta: RecetaHeroica): Promise<Medi
     const ruta = `${PELOS}/${p}.gltf`;
     const doc = await leer(ruta);
     for (const { prim, skin, material } of primitivasDe(doc)) anadirPrimitiva(acc, prim, skin, maestro, await usar(ruta, material), undefined);
+  }
+  // Capa.
+  if (receta.capa) {
+    usadas.set('capa', { metal: 0, rugoso: 0.9 });
+    anadirProcedural(acc, maestro, capaProcedural(reposo));
   }
   // Piezas de raza.
   for (const pz of piezasDeRaza(receta.raza)) {
@@ -696,7 +758,7 @@ async function exportarHeroe(id: IdHeroico, receta: RecetaHeroica): Promise<Medi
     manos: lineal ? { ...(raza ?? SIN_TINTE), lineal, escamas: receta.raza === 'draconido' } : raza,
   };
   const [color, normal, orm] = await Promise.all([
-    construirAtlas(usadas, tintes, 1024, 'color'),
+    construirAtlas(usadas, tintes, 1024, 'color', receta.capa ? { capa: receta.capa } : {}),
     construirAtlas(usadas, tintes, 512, 'normal'),
     construirAtlas(usadas, tintes, 512, 'orm'),
   ]);
@@ -849,6 +911,19 @@ async function exportarArmas(): Promise<{ armas: string[]; kb: number }> {
     }
     for (const s of otro.getRoot().listScenes()) (mapa.get(s) as ReturnType<Document['createScene']>).dispose();
   }
+  // Armas de los esqueletos KayKit (ya extraídas por `npm run assets`): cada raíz es un arma en el espacio del
+  // `handslot`, en unidades KayKit.
+  const esq = await io.read('public/assets/personajes/armas-esqueleto.glb');
+  const mapaEsq = mergeDocuments(doc, esq);
+  for (const n of esq.getRoot().listScenes()[0]!.listChildren()) {
+    if (vistas.has(n.getName())) continue;
+    vistas.add(n.getName());
+    const c = mapaEsq.get(n) as GNode;
+    c.setTranslation(c.getTranslation().map((x) => x * ESCALA_KAYKIT) as [number, number, number]);
+    c.setScale(c.getScale().map((x) => x * ESCALA_KAYKIT) as [number, number, number]);
+    escena.addChild(c);
+  }
+  for (const s of esq.getRoot().listScenes()) (mapaEsq.get(s) as ReturnType<Document['createScene']>).dispose();
   doc.getRoot().setDefaultScene(escena);
   await doc.transform(unpartition(), prune({ keepLeaves: false }), dedup(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
   const ruta = join(SALIDA, 'armas-heroicas.glb');

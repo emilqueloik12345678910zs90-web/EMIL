@@ -152,4 +152,5 @@ export const AGARRE: Record<'r' | 'l', { posicion: [number, number, number]; rot
 export const GIRO_ARMA: Readonly<Record<string, readonly [number, number, number]>> = {
   '2H_Staff': [Math.PI, 0, 0],
   '1H_Wand': [Math.PI, 0, 0],
+  Skeleton_Staff: [Math.PI, 0, 0],
 };

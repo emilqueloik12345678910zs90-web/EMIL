@@ -80,8 +80,8 @@ export const ENEMIGO_IA = {
 } as const;
 
 export const CAMARA = {
-  distancia: 5.2,
-  distanciaCombate: 6.0,
+  distancia: 4.2,
+  distanciaCombate: 5.3,
   alturaMira: 1.45,
   pitchMin: -0.35,
   pitchMax: 1.05,
@@ -102,16 +102,19 @@ export const PROGRESION_VISIBLE = {
 
 
 /**
- * Esqueleto KayKit para cada tipo de enemigo de prueba. `arma` es un nodo de `armas-esqueleto.glb`.
- * `estilo` decide las animaciones de ataque.
+ * Enemigos de prueba con proporciones realistas (mismo cuerpo y animaciones que el héroe; recetas en
+ * `personajes-heroicos.ts`). `arma` y `escudo` son nodos de `armas-heroicas.glb`; `tipo` es el id de
+ * `content/enemies.ts` (estadísticas); `estilo` decide las animaciones de ataque.
  */
-export const ESQUELETOS = {
-  guerrero: { modelo: 'esqueleto-guerrero', arma: 'Skeleton_Blade', escudo: 'Skeleton_Shield_Small_A', estilo: '1H', tipo: 'Esqueleto', nivel: 1 },
-  picaro: { modelo: 'esqueleto-picaro', arma: 'Skeleton_Axe', escudo: null, estilo: '1H', tipo: 'Esqueleto', nivel: 1 },
-  mago: { modelo: 'esqueleto-mago', arma: 'Skeleton_Staff', escudo: null, estilo: 'magia', tipo: 'Esqueleto', nivel: 1 },
-  esbirro: { modelo: 'esqueleto-esbirro', arma: 'Skeleton_Blade', escudo: null, estilo: '1H', tipo: 'Esqueleto', nivel: 1 },
+export const ENEMIGOS = {
+  guerrero: { modelo: 'enemigo-esqueleto-guerrero', arma: 'Skeleton_Blade', escudo: 'Skeleton_Shield_Small_A', estilo: '1H', tipo: 'Esqueleto', nivel: 1 },
+  picaro: { modelo: 'enemigo-esqueleto-picaro', arma: 'Skeleton_Axe', escudo: null, estilo: '1H', tipo: 'Esqueleto', nivel: 1 },
+  mago: { modelo: 'enemigo-esqueleto-mago', arma: 'Skeleton_Staff', escudo: null, estilo: 'magia', tipo: 'Esqueleto', nivel: 1 },
+  esbirro: { modelo: 'enemigo-esqueleto-esbirro', arma: 'Skeleton_Blade', escudo: null, estilo: '1H', tipo: 'Esqueleto', nivel: 1 },
+  bandido: { modelo: 'enemigo-bandido', arma: '1H_Sword', escudo: null, estilo: '1H', tipo: 'Bandido', nivel: 1 },
+  orco: { modelo: 'enemigo-orco', arma: '1H_Axe', escudo: 'Spike_Shield', estilo: '1H', tipo: 'Orco renegado', nivel: 1 },
 } as const;
-export type VarianteEsqueleto = keyof typeof ESQUELETOS;
+export type VarianteEnemigo = keyof typeof ENEMIGOS;
 
 /**
  * Héroes heroicos (entrega 1b, Quaternius) por clase: modelo de `personajes-heroicos.ts`, armas de

@@ -1,6 +1,6 @@
 // Enemigo en el mundo: modelo KayKit de esqueleto + cuerpo de físicas + mente (sim/enemy-ai) + estadísticas (sim).
 import * as THREE from 'three';
-import { ENEMIGO_IA, ESQUELETOS, type VarianteEsqueleto } from '../content/feel';
+import { ENEMIGO_IA, ENEMIGOS, type VarianteEnemigo } from '../content/feel';
 import type { Rng } from '../core/rng';
 import type { CargadorPersonajes, ModeloActor, Objetivo } from '../actors/types';
 import type { CuerpoPersonaje, Fisica } from '../physics/types';
@@ -15,7 +15,7 @@ const VELOCIDAD_PREPARAR = 0.35;
 const VELOCIDAD_DESCARGA = 1.5;
 
 export interface Enemigo extends Objetivo {
-  readonly variante: VarianteEsqueleto;
+  readonly variante: VarianteEnemigo;
   readonly nombre: string;
   readonly stats: StatsEnemigo;
   vida: number;
@@ -45,8 +45,8 @@ export interface DepsEnemigo {
 
 const normalizarAngulo = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function crearEnemigo(id: string, variante: VarianteEsqueleto, x: number, z: number, nivel: number, d: DepsEnemigo, dormido = true): Enemigo {
-  const def = ESQUELETOS[variante];
+export function crearEnemigo(id: string, variante: VarianteEnemigo, x: number, z: number, nivel: number, d: DepsEnemigo, dormido = true): Enemigo {
+  const def = ENEMIGOS[variante];
   const stats = statsEnemigo(def.tipo, nivel);
   const aDistancia = def.estilo === 'magia';
   const modelo = d.cargador.crear(def.modelo, {

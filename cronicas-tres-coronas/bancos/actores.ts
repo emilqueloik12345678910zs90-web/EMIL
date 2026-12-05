@@ -1,7 +1,6 @@
 // Banco de pruebas visual de actores: los 5 héroes y los 4 esqueletos en fila, con botones (y teclas 1–9, 0, q–r)
 // para cambiar el estado de animación de todos. Página suelta para `vite dev`; no entra en la build.
 import * as THREE from 'three';
-import { ESQUELETOS } from '../src/content/feel';
 import { crearCargadorPersonajes, type EstadoAnim, type IdModelo, type ModeloActor, type OpcionesModelo } from '../src/actors';
 import type { AnimadorKayKit } from '../src/actors/animator';
 
@@ -45,10 +44,11 @@ const FILA: { id: IdModelo; op: OpcionesModelo }[] = [
   { id: 'maga', op: { estilo: 'magia', equipo: ['2H_Staff'] } },
   { id: 'picaro', op: { estilo: 'doble', equipo: ['Knife', 'Knife_Offhand'] } },
   { id: 'encapuchado', op: { estilo: 'ballesta', equipo: ['1H_Crossbow'] } },
-  ...Object.values(ESQUELETOS).map((e) => ({
-    id: e.modelo as IdModelo,
-    op: { estilo: e.estilo, armaDerecha: e.arma, armaIzquierda: e.escudo } as OpcionesModelo,
-  })),
+  // Esqueletos KayKit (ya no salen en el juego desde la entrega 1b; el banco los conserva para comparar).
+  { id: 'esqueleto-guerrero', op: { estilo: '1H', armaDerecha: 'Skeleton_Blade', armaIzquierda: 'Skeleton_Shield_Small_A' } },
+  { id: 'esqueleto-picaro', op: { estilo: '1H', armaDerecha: 'Skeleton_Axe' } },
+  { id: 'esqueleto-mago', op: { estilo: 'magia', armaDerecha: 'Skeleton_Staff' } },
+  { id: 'esqueleto-esbirro', op: { estilo: '1H', armaDerecha: 'Skeleton_Blade' } },
 ];
 
 const ESTADOS: [EstadoAnim, string][] = [

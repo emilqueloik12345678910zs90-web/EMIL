@@ -1,8 +1,8 @@
-// Banco de personajes heroicos (entrega 1b): héroes por clase o razas en fila, con un esqueleto KayKit al lado
-// para comparar tamaños. Parámetros: ?fila=clases|razas · ?anim=reposo|andar|correr|atacar|… · ?cerca=N (encuadra
+// Banco de personajes heroicos (entrega 1b): héroes por clase, razas o enemigos en fila, con un esqueleto al lado
+// para comparar tamaños. Parámetros: ?fila=clases|razas|enemigos|par · ?anim=reposo|andar|correr|atacar|… · ?cerca=N (encuadra
 // la cabeza del personaje N). Página suelta para `vite dev`; sirve para las capturas.
 import * as THREE from 'three';
-import { ESQUELETOS } from '../src/content/feel';
+import { ENEMIGOS } from '../src/content/feel';
 import { crearCargadorPersonajes, type EstadoAnim, type IdModelo, type ModeloActor, type OpcionesModelo } from '../src/actors';
 import { EQUIPO_HEROICO } from '../src/content/feel';
 import { AGARRE } from '../src/actors/heroicos';
@@ -46,11 +46,19 @@ const RAZAS: Fila = (['raza-humano', 'raza-elfo', 'raza-enano', 'raza-orco', 'ra
   op: { estilo: '1H', equipo: [] },
   etiqueta: id.slice(5),
 }));
-const esq = ESQUELETOS.guerrero;
-const ESQ = { id: esq.modelo as IdModelo, op: { estilo: esq.estilo, armaDerecha: esq.arma, armaIzquierda: esq.escudo } as OpcionesModelo, etiqueta: 'esqueleto' };
+const deEnemigo = (v: keyof typeof ENEMIGOS): Fila[number] => {
+  const e = ENEMIGOS[v];
+  return { id: e.modelo as IdModelo, op: { estilo: e.estilo, armaDerecha: e.arma, armaIzquierda: e.escudo } as OpcionesModelo, etiqueta: v };
+};
+const ESQ = deEnemigo('guerrero');
+const ENEMIGOS_FILA: Fila = (Object.keys(ENEMIGOS) as (keyof typeof ENEMIGOS)[]).map(deEnemigo);
 // ?fila=par&clase=mago → solo el héroe de esa clase y el esqueleto, de cerca.
 const PAR = q.get('fila') === 'par';
-const FILA: Fila = PAR ? [CLASES.find((c) => c.etiqueta === (q.get('clase') ?? 'guerrero'))!, ESQ] : [...(q.get('fila') === 'razas' ? RAZAS : CLASES), ESQ];
+const FILA: Fila = PAR
+  ? [CLASES.find((c) => c.etiqueta === (q.get('clase') ?? 'guerrero'))!, ESQ]
+  : q.get('fila') === 'enemigos'
+    ? [CLASES[0]!, ...ENEMIGOS_FILA]
+    : [...(q.get('fila') === 'razas' ? RAZAS : CLASES), ESQ];
 
 // ?agarre=x,y,z,rx,ry,rz,escala (mano derecha; la izquierda en espejo) para ajustar AGARRE a ojo.
 if (q.has('agarre')) {

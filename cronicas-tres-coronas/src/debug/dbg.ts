@@ -3,7 +3,7 @@ import type { QualityLevel } from '../core/events';
 import type { Services } from '../core/modules';
 import type { QualityManager } from '../core/quality';
 import type { ClassId } from '../content';
-import type { VarianteEsqueleto } from '../content/feel';
+import type { VarianteEnemigo } from '../content/feel';
 import type { Combate } from '../combat/combate';
 import type { MotorMisiones } from '../sim/quests';
 import type { Personaje } from '../sim/state';
@@ -32,7 +32,7 @@ export interface Dbg {
   soltar(): void;
   calidad(n: QualityLevel): void;
   /** Aparece un esqueleto ('guerrero' | 'picaro' | 'mago' | 'esbirro') en (x, z); por defecto, 4 m delante. */
-  spawn(variante?: VarianteEsqueleto, x?: number, z?: number, nivel?: number): string;
+  spawn(variante?: VarianteEnemigo, x?: number, z?: number, nivel?: number): string;
   /** Pulsa una acción de combate como si se tocara su botón. */
   pulsar(accion: Accion): void;
   /** Cambia la clase (y el héroe) para probar los cinco estilos. */

@@ -29,11 +29,8 @@ html = html.replace(/<link rel="stylesheet"[^>]*href="\.\/assets\/([^"]+\.css)"[
 // Modelos en base64 + fetch sustituto (solo para estos nombres; el resto va a la red como siempre).
 const personajes = join(assets, 'personajes');
 const modelos: Record<string, string> = {};
-// Solo lo que carga el juego: esqueletos KayKit (+ sus animaciones y armas) y, desde la entrega 1b, los héroes
-// heroicos de Quaternius. Los héroes KayKit y las muestras de raza solo los usan los bancos.
-const NO_USADOS = new Set(['caballero.glb', 'barbaro.glb', 'maga.glb', 'picaro.glb', 'encapuchado.glb']);
-for (const f of readdirSync(personajes))
-  if (f.endsWith('.glb') && !NO_USADOS.has(f)) modelos[f] = readFileSync(join(personajes, f)).toString('base64');
+// Solo lo que carga el juego: desde el cierre de la entrega 1b, héroes y enemigos Quaternius (carpeta heroes/).
+// Los modelos KayKit y las muestras de raza solo los usan los bancos.
 const heroes = join(personajes, 'heroes');
 for (const f of readdirSync(heroes))
   if (f.endsWith('.glb') && !f.startsWith('raza-')) modelos[f] = readFileSync(join(heroes, f)).toString('base64');

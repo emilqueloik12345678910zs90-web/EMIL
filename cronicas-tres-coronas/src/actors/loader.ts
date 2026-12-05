@@ -226,9 +226,13 @@ export function crearCargadorPersonajes(opciones: OpcionesCargador = {}): Cargad
       const pecho = modelo.getObjectByName('spine_03');
       if (cabeza) huesos.set('head', cabeza);
       if (pecho) huesos.set('chest', pecho);
-      for (const arma of op.equipo ?? []) {
+      // `equipo` decide la mano por el nombre; `armaDerecha`/`armaIzquierda` (enemigos) la fijan.
+      const lista: [string, boolean][] = (op.equipo ?? []).map((a) => [a, vaALaIzquierda(a)]);
+      if (op.armaDerecha) lista.push([op.armaDerecha, false]);
+      if (op.armaIzquierda) lista.push([op.armaIzquierda, true]);
+      for (const [arma, izquierda] of lista) {
         const origen = armasHeroicas?.getObjectByName(limpio(arma));
-        const destino = huesos.get(vaALaIzquierda(arma) ? 'handslot.l' : 'handslot.r');
+        const destino = huesos.get(izquierda ? 'handslot.l' : 'handslot.r');
         if (!origen || !destino) {
           console.warn(`[actores] arma heroica «${arma}» no encontrada`);
           continue;
@@ -274,8 +278,10 @@ export function crearCargadorPersonajes(opciones: OpcionesCargador = {}): Cargad
       });
       destino.add(copia);
     };
-    colgar(op.armaDerecha, 'handslot.r');
-    colgar(op.armaIzquierda, 'handslot.l');
+    if (!pl.heroico) {
+      colgar(op.armaDerecha, 'handslot.r');
+      colgar(op.armaIzquierda, 'handslot.l');
+    }
 
     // Mallas, materiales compartidos y caja de culling holgada (las muertes desplazan el cuerpo ~1 m).
     const mallas: THREE.Mesh[] = [];

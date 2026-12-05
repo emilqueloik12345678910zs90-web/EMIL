@@ -1,7 +1,7 @@
 // Módulo de combate: une héroe, enemigos, físicas, efectos y sonido con las reglas puras de src/sim/.
 // Decide quién recibe cada golpe (alcance, cono, área), aplica daños y progresión, y avisa por el bus.
 import * as THREE from 'three';
-import { COMBO, ENEMIGO_IA, IMPACTO, type VarianteEsqueleto } from '../content/feel';
+import { COMBO, ENEMIGO_IA, IMPACTO, type VarianteEnemigo } from '../content/feel';
 import { POR_ID, type ClassId } from '../content';
 import type { EventBus, EventMap } from '../core/events';
 import type { GameModule, Services } from '../core/modules';
@@ -64,7 +64,7 @@ export interface Combate extends GameModule {
   posicionDe(id: string): THREE.Vector3 | null;
   /** Pasa a la siguiente clase (botón de pruebas «Cambiar héroe»). */
   siguienteClase(): void;
-  aparecer(variante: VarianteEsqueleto, x: number, z: number, nivel?: number, dormido?: boolean): Enemigo;
+  aparecer(variante: VarianteEnemigo, x: number, z: number, nivel?: number, dormido?: boolean): Enemigo;
   /** Coloca el grupo de prueba de la entrega 1 (cuatro esqueletos) cerca de (x, z). */
   campoDePractica(x: number, z: number): void;
   reaparecer(): void;
@@ -88,7 +88,7 @@ export function crearCombate(d: DepsCombate): Combate {
   let rng: Rng;
   let heroe: Heroe;
   const enemigos: Enemigo[] = [];
-  const pendientesPractica: { variante: VarianteEsqueleto; x: number; z: number; t: number }[] = [];
+  const pendientesPractica: { variante: VarianteEnemigo; x: number; z: number; t: number }[] = [];
   let contador = 0;
   let muertoAvisado = false;
   let pasos = 0;
@@ -330,7 +330,7 @@ export function crearCombate(d: DepsCombate): Combate {
     }
   }
 
-  function nuevoEnemigo(id: string, variante: VarianteEsqueleto, x: number, z: number, nivel: number, dormido: boolean): Enemigo {
+  function nuevoEnemigo(id: string, variante: VarianteEnemigo, x: number, z: number, nivel: number, dormido: boolean): Enemigo {
     const e = crearEnemigo(id, variante, x, z, nivel, { scene: d.scene, fisica: d.fisica, cargador: d.cargador, rng }, dormido);
     enemigos.push(e);
     return e;
@@ -575,11 +575,13 @@ export function crearCombate(d: DepsCombate): Combate {
     },
 
     campoDePractica(x, z) {
-      const puestos: [VarianteEsqueleto, number, number][] = [
+      const puestos: [VarianteEnemigo, number, number][] = [
         ['guerrero', 0, 0],
         ['esbirro', 2.5, 1.5],
         ['picaro', -2.5, 1.5],
         ['mago', 0, 5],
+        ['bandido', -5, 4],
+        ['orco', 5, 4],
       ];
       for (const [v, ox, oz] of puestos) nuevoEnemigo(`practica-${v}-${++contador}`, v, x + ox, z + oz, 1, true);
     },

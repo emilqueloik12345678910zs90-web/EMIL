@@ -1,5 +1,6 @@
 // Cielo degradado, sol direccional con una sombra que sigue al jugador, luz ambiental y niebla.
-// El color cambia con la hora del reloj de juego.
+// El color cambia con la hora del reloj de juego. De noche: luna clara y azulada, ambiente más alto y una luz de
+// relleno suave que sigue al jugador desde el lado de la cámara, para que el personaje se lea siempre.
 import * as THREE from 'three';
 import type { GameModule, Services } from '../core/modules';
 import type { QualityManager } from '../core/quality';
@@ -33,17 +34,19 @@ interface Clave {
   sol: number;
   intensidad: number;
   ambiente: number;
+  /** Luz de relleno sobre el jugador (0 de día). */
+  relleno: number;
 }
 
 // Colores por hora del día (se interpolan).
 const CLAVES: Clave[] = [
-  { h: 0, cenit: 0x0b1226, horizonte: 0x1d2640, sol: 0x8090c0, intensidad: 0.15, ambiente: 0.25 },
-  { h: 5.5, cenit: 0x24304f, horizonte: 0xc98a6a, sol: 0xffb070, intensidad: 0.5, ambiente: 0.35 },
-  { h: 8, cenit: 0x4a7fc0, horizonte: 0xcfe0ea, sol: 0xfff1d6, intensidad: 2.6, ambiente: 0.6 },
-  { h: 13, cenit: 0x3f78c4, horizonte: 0xd6e6f0, sol: 0xfffaf0, intensidad: 3.0, ambiente: 0.7 },
-  { h: 18, cenit: 0x4a6aa8, horizonte: 0xf0b080, sol: 0xffc080, intensidad: 2.0, ambiente: 0.55 },
-  { h: 20, cenit: 0x1e2850, horizonte: 0x8a5a60, sol: 0xff8a60, intensidad: 0.5, ambiente: 0.35 },
-  { h: 24, cenit: 0x0b1226, horizonte: 0x1d2640, sol: 0x8090c0, intensidad: 0.15, ambiente: 0.25 },
+  { h: 0, cenit: 0x101a36, horizonte: 0x2a3658, sol: 0xa8bce8, intensidad: 1.1, ambiente: 0.9, relleno: 6 },
+  { h: 5.5, cenit: 0x24304f, horizonte: 0xc98a6a, sol: 0xffb070, intensidad: 0.7, ambiente: 0.6, relleno: 3 },
+  { h: 8, cenit: 0x4a7fc0, horizonte: 0xcfe0ea, sol: 0xfff1d6, intensidad: 2.6, ambiente: 0.6, relleno: 0 },
+  { h: 13, cenit: 0x3f78c4, horizonte: 0xd6e6f0, sol: 0xfffaf0, intensidad: 3.0, ambiente: 0.7, relleno: 0 },
+  { h: 18, cenit: 0x4a6aa8, horizonte: 0xf0b080, sol: 0xffc080, intensidad: 2.0, ambiente: 0.55, relleno: 0 },
+  { h: 20, cenit: 0x1e2850, horizonte: 0x8a5a60, sol: 0xff8a60, intensidad: 0.7, ambiente: 0.6, relleno: 3 },
+  { h: 24, cenit: 0x101a36, horizonte: 0x2a3658, sol: 0xa8bce8, intensidad: 1.1, ambiente: 0.9, relleno: 6 },
 ];
 
 export interface Cielo extends GameModule {
@@ -52,10 +55,18 @@ export interface Cielo extends GameModule {
   objetivo: THREE.Vector3;
 }
 
-export function crearCielo(scene: THREE.Scene, quality: QualityManager): Cielo {
+export function crearCielo(scene: THREE.Scene, quality: QualityManager, camara?: () => THREE.Camera | null | undefined): Cielo {
   const objetivo = new THREE.Vector3();
   const sol = new THREE.DirectionalLight(0xffffff, 2.5);
   const hemi = new THREE.HemisphereLight(0xbcd4ff, 0x5a4a30, 0.6);
+  // Relleno nocturno: puntual, corto alcance, sin sombras; de día queda a 0 (siempre visible: encender y apagar
+  // luces obliga a recompilar los materiales).
+  const relleno = new THREE.PointLight(0xc8d6ff, 0, 12, 1.2);
+  const HEMI_DIA = new THREE.Color(0xbcd4ff);
+  const HEMI_NOCHE = new THREE.Color(0x8aa4e0);
+  const SUELO_DIA = new THREE.Color(0x5a4a30);
+  const SUELO_NOCHE = new THREE.Color(0x2c3048);
+  const hacia = new THREE.Vector3();
   const uniforms = {
     uCenit: { value: new THREE.Color() },
     uHorizonte: { value: new THREE.Color() },
@@ -102,7 +113,7 @@ export function crearCielo(scene: THREE.Scene, quality: QualityManager): Cielo {
       cam.far = 160;
       sol.shadow.bias = -0.0005;
       sol.shadow.normalBias = 0.04;
-      scene.add(sol, sol.target, hemi, domo);
+      scene.add(sol, sol.target, hemi, domo, relleno);
       scene.fog = niebla;
       aplicarSombras();
       s.bus.on('calidadCambiada', aplicarSombras);
@@ -121,6 +132,16 @@ export function crearCielo(scene: THREE.Scene, quality: QualityManager): Cielo {
       sol.intensity = THREE.MathUtils.lerp(a.intensidad, b.intensidad, t);
       hemi.intensity = THREE.MathUtils.lerp(a.ambiente, b.ambiente, t);
       niebla.color.copy(uniforms.uHorizonte.value);
+      const r = THREE.MathUtils.lerp(a.relleno, b.relleno, t);
+      const noche = Math.min(1, r / 6);
+      hemi.color.copy(HEMI_DIA).lerp(HEMI_NOCHE, noche);
+      hemi.groundColor.copy(SUELO_DIA).lerp(SUELO_NOCHE, noche);
+      relleno.intensity = r;
+      // Desde el lado de la cámara, algo por encima del pecho: ilumina la cara que se ve.
+      const cam = camara?.();
+      if (cam) hacia.set(cam.position.x - objetivo.x, 0, cam.position.z - objetivo.z).normalize();
+      else hacia.set(0, 0, 1);
+      relleno.position.copy(objetivo).addScaledVector(hacia, 2.2).setY(objetivo.y + 2.4);
 
       // Recorrido del sol: sale por el este a las 6 y se pone por el oeste a las 18.
       const ang = ((h - 6) / 12) * Math.PI;
@@ -132,7 +153,7 @@ export function crearCielo(scene: THREE.Scene, quality: QualityManager): Cielo {
       domo.position.copy(objetivo);
     },
     dispose() {
-      scene.remove(sol, sol.target, hemi, domo);
+      scene.remove(sol, sol.target, hemi, domo, relleno);
       domo.geometry.dispose();
       (domo.material as THREE.Material).dispose();
     },

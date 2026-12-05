@@ -8,8 +8,10 @@ planos. Mirar (no copiar): Genshin Impact, Wuthering Waves, Where Winds Meet; en
 
 **Personajes: proporciones heroicas (entrega 1b).** Héroes y NPC con los packs CC0 de **Quaternius** (Universal Base
 Characters, Modular Character Outfits – Fantasy, Universal Animation Library 1 y 2): **7–8 cabezas**, 1,78–1,87 m,
-cara realista. Nada de «chibi». Los **esqueletos enemigos siguen siendo KayKit** (aviso: a su lado se ven
-caricaturescos; se cambian en otra entrega si molesta).
+cara realista. Nada de «chibi». **Los enemigos también** (cierre de la 1b, a petición de Emil): esqueletos con
+huesos generados por código sobre el mismo esqueleto de animación, bandidos y orcos con los trajes del pack.
+Cada clase lleva **capa de su color** (guerrero rojo, maga azul, pícaro negro, exploradora verde, clérigo blanco)
+para reconocerse de lejos.
 
 **Escenario: KayKit (CC0)** en edificios, mazmorras y accesorios de sus kits medievales. Otros packs CC0 (Poly Haven,
 AmbientCG) solo si se ajustan a la escala y paleta. Todo anotado en `public/assets/LICENSES.md`.
@@ -42,6 +44,7 @@ Mismo cuerpo y animaciones para todas; la raza escala huesos al cargar (`ESCALAS
 | Orco | 1,12 | 1,20 · 1,10 · 1 | 2,06 m | piel verde, mandíbula ancha, colmillos, frente baja, orejas en punta |
 | Mediano | 0,72 | 0,95 · 1 · 0,90 | — | pequeño (sin muestra todavía) |
 | Dracónido | 1,08 | 1,10 · 1,05 · 1 | 2,07 m | hocico, cuernos, cresta de púas, escamas rojizas, ojos amarillos, sin cejas |
+| Esqueleto (enemigo) | 1,00 | 1 · 1 · 1 | 1,81 m | huesos a la vista, cuencas oscuras; armadura suelta (hombrera, brazales, capucha) |
 
 Los enemigos usan el mismo principio: el lobo, la araña, el troll y el wyvern deben distinguirse solo por la
 silueta a 30 m. Los jefes, un 30–120 % más grandes y con un color de acento propio.

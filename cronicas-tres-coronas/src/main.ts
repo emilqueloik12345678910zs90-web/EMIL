@@ -10,7 +10,7 @@ import { Rng } from './core/rng';
 import { GameClock } from './core/time';
 import * as THREE from 'three';
 import { crearCargadorPersonajes } from './actors/loader';
-import { EQUIPO_HEROICO } from './content/feel';
+import { ENEMIGOS, EQUIPO_HEROICO } from './content/feel';
 import { crearSfx } from './audio/sfx';
 import { crearCombate } from './combat/combate';
 import type { ClassId } from './content';
@@ -57,7 +57,7 @@ async function arrancar(): Promise<void> {
   const reg = new ModuleRegistry(params.systems);
   const render = crearRender(canvas, quality);
   const entrada = new Entrada(raiz);
-  const cielo = crearCielo(render.scene, quality);
+  const cielo = crearCielo(render.scene, quality, () => render.camara);
   const mundo = crearTerreno(render.scene);
   const fisica = crearFisica();
   const cargador = crearCargadorPersonajes();
@@ -94,11 +94,12 @@ async function arrancar(): Promise<void> {
   render.camara = camara.camara;
   hud.alDepurar = () => perf.alternar();
 
-  // Héroes heroicos (Quaternius) y esqueletos KayKit antes de crear actores. Solo se descarga el héroe de cada
-  // clase y los esqueletos (las muestras de raza son del banco).
+  // Héroes y enemigos (Quaternius, proporciones realistas) antes de crear actores. Solo se descarga el héroe de
+  // cada clase y los enemigos de prueba (las muestras de raza son del banco).
   const carga = document.getElementById('carga');
   const heroes = Object.values(EQUIPO_HEROICO).map((e) => e.modelo);
-  await cargador.precargar([...heroes, 'esqueleto-guerrero', 'esqueleto-picaro', 'esqueleto-mago', 'esqueleto-esbirro'], (f) => {
+  const enemigos = Object.values(ENEMIGOS).map((e) => e.modelo);
+  await cargador.precargar([...heroes, ...enemigos], (f) => {
     if (carga) carga.textContent = `Cargando héroes… ${Math.round(f * 100)} %`;
   });
 

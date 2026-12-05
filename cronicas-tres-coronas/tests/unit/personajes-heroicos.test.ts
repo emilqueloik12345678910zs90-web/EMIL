@@ -6,25 +6,27 @@ import { CLIPS_HEROICOS, EQUIVALENCIAS_HEROICAS, clipHeroico } from '../../src/a
 import { adaptarPelvis, vaALaIzquierda } from '../../src/actors/heroicos';
 import { EQUIPO_HEROICO } from '../../src/content/feel';
 import { CLASES, RAZAS } from '../../src/content';
-import { ESCALAS_RAZA, PIEL_POR_RAZA, RECETAS_HEROICAS, IDS_HEROICOS } from '../../src/content/personajes-heroicos';
+import { ESCALAS_RAZA, PIEL_POR_RAZA, RECETAS_HEROICAS, IDS_HEROICOS, type RecetaHeroica } from '../../src/content/personajes-heroicos';
+import { ENEMIGOS } from '../../src/content/feel';
+import { statsEnemigo } from '../../src/sim/combat';
 import type { EstiloArma } from '../../src/actors/types';
 
 const ESTILOS: EstiloArma[] = ['1H', '2H', 'doble', 'magia', 'ballesta', 'escudo'];
 
 describe('recetas heroicas', () => {
-  it('cada receta tiene piezas de traje, sin repetir, y una raza conocida', () => {
+  it('cada receta (salvo esqueletos) tiene piezas de traje, sin repetir, y una raza conocida', () => {
     for (const id of IDS_HEROICOS) {
       const r = RECETAS_HEROICAS[id];
-      expect(r.piezas.length, id).toBeGreaterThan(0);
+      if (r.raza !== 'esqueleto') expect(r.piezas.length, id).toBeGreaterThan(0);
       expect(new Set(r.piezas).size, id).toBe(r.piezas.length);
       expect(ESCALAS_RAZA[r.raza], id).toBeDefined();
     }
   });
-  it('no mezcla pies y botas (se solaparían)', () => {
+  it('no mezcla pies y botas (se solaparían); los esqueletos van descalzos', () => {
     for (const id of IDS_HEROICOS) {
-      const p: readonly string[] = RECETAS_HEROICAS[id].piezas;
-      const calzado = p.filter((x) => x.endsWith('.pies') || x.endsWith('.botas'));
-      expect(calzado.length, id).toBe(1);
+      const r: RecetaHeroica = RECETAS_HEROICAS[id];
+      const calzado = r.piezas.filter((x) => x.endsWith('.pies') || x.endsWith('.botas'));
+      expect(calzado.length, id).toBe(r.raza === 'esqueleto' ? 0 : 1);
     }
   });
   it('hay héroe para cada clase y su .glb está generado', () => {
@@ -41,6 +43,19 @@ describe('recetas heroicas', () => {
     expect(vaALaIzquierda('Round_Shield')).toBe(true);
     expect(vaALaIzquierda('Knife_Offhand')).toBe(true);
     expect(vaALaIzquierda('1H_Sword')).toBe(false);
+  });
+});
+
+describe('enemigos', () => {
+  it('cada enemigo usa un modelo heroico generado, armas guardadas y un tipo con estadísticas', () => {
+    for (const [v, e] of Object.entries(ENEMIGOS)) {
+      expect(IDS_HEROICOS, v).toContain(e.modelo);
+      expect(existsSync(`public/assets/personajes/heroes/${e.modelo}.glb`), e.modelo).toBe(true);
+      expect(() => statsEnemigo(e.tipo, 1), v).not.toThrow();
+    }
+  });
+  it('los héroes de clase llevan capa (se reconocen de lejos)', () => {
+    for (const e of Object.values(EQUIPO_HEROICO)) expect(RECETAS_HEROICAS[e.modelo].capa, e.modelo).toBeDefined();
   });
 });
 

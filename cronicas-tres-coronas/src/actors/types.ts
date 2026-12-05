@@ -1,8 +1,10 @@
-// Contrato de actores (modelos KayKit animados). Lo implementa src/actors/; lo usan combate, IA y héroe.
+// Contrato de actores (modelos KayKit y heroicos de Quaternius, animados). Lo implementa src/actors/; lo usan
+// combate, IA y héroe.
 import type * as THREE from 'three';
+import type { IdHeroico } from '../content/personajes-heroicos';
 
-/** Modelos exportados por `npm run assets` (public/assets/personajes/<id>.glb). */
-export type IdModelo =
+/** Modelos KayKit de `npm run assets` (public/assets/personajes/<id>.glb). */
+export type IdKayKit =
   | 'caballero'
   | 'barbaro'
   | 'maga'
@@ -12,6 +14,9 @@ export type IdModelo =
   | 'esqueleto-picaro'
   | 'esqueleto-mago'
   | 'esqueleto-esbirro';
+
+/** Cualquier modelo: KayKit o heroico (`npm run assets:heroes`, public/assets/personajes/heroes/<id>.glb). */
+export type IdModelo = IdKayKit | IdHeroico;
 
 /** Estados de animación de alto nivel. El animador elige el clip concreto según el estilo de arma. */
 export type EstadoAnim =
@@ -90,13 +95,18 @@ export interface ModeloActor {
   puntaArma(destino: THREE.Vector3): THREE.Vector3;
   /** Brillo de aviso (0 = nada, 1 = máximo) para la preparación de ataque de los enemigos, o al recibir golpe. */
   brillo(intensidad: number, color?: number): void;
+  /** (Entrega 1b) Malla simplificada a distancia: true = LOD (~4.000 triángulos). Sin efecto en KayKit. */
+  nivelDetalle(lejos: boolean): void;
   /** Muestra u oculta las sombras del modelo (calidad baja / lejos). */
   sombras(activar: boolean): void;
   dispose(): void;
 }
 
 export interface OpcionesModelo {
-  /** Nombres de los nodos de arma/accesorio que se dejan visibles (el resto de armas del modelo se ocultan). */
+  /**
+   * Nombres de los nodos de arma/accesorio que se dejan visibles (el resto de armas del modelo se ocultan).
+   * En modelos heroicos: armas de `armas-heroicas.glb` que se cuelgan (escudos, libros y *_Offhand a la izquierda).
+   */
   equipo?: string[];
   /** Armas extra de `armas-esqueleto.glb` a colgar en las manos. */
   armaDerecha?: string | null;

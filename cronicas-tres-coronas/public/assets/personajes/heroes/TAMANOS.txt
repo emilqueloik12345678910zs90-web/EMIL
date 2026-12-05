@@ -1,0 +1,13 @@
+  heroe-guerrero            19999 tri  LOD  4219 tri    494 KB
+  heroe-mago                20000 tri  LOD  3999 tri    408 KB
+  heroe-picaro              19999 tri  LOD  4102 tri    482 KB
+  heroe-explorador          20000 tri  LOD  4417 tri    519 KB
+  heroe-clerigo             20000 tri  LOD  4000 tri    508 KB
+  raza-humano               18653 tri  LOD  3999 tri    363 KB
+  raza-elfo                 20000 tri  LOD  4000 tri    406 KB
+  raza-enano                19216 tri  LOD  3999 tri    369 KB
+  raza-orco                 18278 tri  LOD  3999 tri    354 KB
+  raza-draconido            16632 tri  LOD  3999 tri    403 KB
+  animaciones-heroicas.glb 35 clips   963 KB
+  armas-heroicas.glb 21 armas   670 KB (1H_Sword_Offhand, Badge_Shield, Rectangle_Shield, Round_Shield, Spike_Shield, 1H_Sword, 2H_Sword, 1H_Axe_Offhand, Barbarian_Round_Shield, 1H_Axe, 2H_Axe, Mug, Spellbook, Spellbook_open, 1H_Wand, 2H_Staff, Knife_Offhand, 1H_Crossbow, 2H_Crossbow, Knife, Throwable)
+  TOTAL carpeta heroes: 5.80 MB

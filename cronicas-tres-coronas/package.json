@@ -17,6 +17,7 @@
     "smoke": "tsx tools/smoke.ts",
     "validate-content": "tsx tools/validate-content.ts",
     "assets": "tsx tools/assets.ts",
+    "assets:heroes": "tsx tools/heroes.ts",
     "paquete": "tsx tools/paquete.ts"
   },
   "dependencies": {

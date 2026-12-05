@@ -120,3 +120,15 @@ export const ESQUELETOS = {
   esbirro: { modelo: 'esqueleto-esbirro', arma: 'Skeleton_Blade', escudo: null, estilo: '1H', tipo: 'Esqueleto', nivel: 1 },
 } as const;
 export type VarianteEsqueleto = keyof typeof ESQUELETOS;
+
+/**
+ * Héroes heroicos (entrega 1b, Quaternius) por clase: modelo de `personajes-heroicos.ts`, armas de
+ * `armas-heroicas.glb` y estilo de combate.
+ */
+export const EQUIPO_HEROICO = {
+  guerrero: { modelo: 'heroe-guerrero', equipo: ['1H_Sword', 'Round_Shield'], estilo: 'escudo', clipHabilidad: '2H_Melee_Attack_Spin' },
+  mago: { modelo: 'heroe-mago', equipo: ['2H_Staff'], estilo: 'magia', clipHabilidad: 'Spellcast_Long' },
+  picaro: { modelo: 'heroe-picaro', equipo: ['Knife', 'Knife_Offhand'], estilo: 'doble', clipHabilidad: 'Dualwield_Melee_Attack_Stab' },
+  explorador: { modelo: 'heroe-explorador', equipo: ['2H_Crossbow'], estilo: 'ballesta', clipHabilidad: '2H_Ranged_Shoot' },
+  clerigo: { modelo: 'heroe-clerigo', equipo: ['1H_Axe', 'Barbarian_Round_Shield'], estilo: 'escudo', clipHabilidad: 'Spellcast_Raise' },
+} as const;

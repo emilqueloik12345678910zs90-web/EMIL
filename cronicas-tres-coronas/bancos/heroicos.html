@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Banco · personajes heroicos</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1f27; font: 13px system-ui, sans-serif; color: #eee; }
+      canvas { display: block; }
+      #panel { position: fixed; left: 6px; top: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+      #panel button { background: #2c3442; color: #eee; border: 1px solid #556; border-radius: 4px; padding: 3px 6px; font: inherit; }
+      #panel button.activo { background: #8a6d2b; }
+      #info { position: fixed; left: 6px; bottom: 6px; white-space: pre; font: 11px ui-monospace, monospace; opacity: 0.85; }
+    </style>
+  </head>
+  <body>
+    <div id="panel"></div>
+    <div id="info">Cargando…</div>
+    <script type="module" src="./heroicos.ts"></script>
+  </body>
+</html>

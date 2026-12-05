@@ -1,12 +1,14 @@
-// Cargador de personajes KayKit: modelos (sin animaciones) + animaciones.glb compartido + armas de esqueleto.
+// Cargador de personajes: KayKit (esqueletos; modelos sin animaciones + animaciones.glb + armas de esqueleto) y
+// heroicos de Quaternius (entrega 1b; heroes/<id>.glb + animaciones-heroicas.glb + armas-heroicas.glb).
 // Cada `crear` clona con SkeletonUtils, gira el modelo para que mire a −Z, deja visible solo el equipo pedido y
-// monta su animador.
+// monta su animador. El resto del juego no distingue unos de otros: usa el contrato `ModeloActor`.
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as clonarEsqueleto } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { crearAnimador } from './animator';
 import { quitarCaderaEn, quitarDesplazamiento, UMBRAL_MOVIMIENTO_RAIZ } from './clips';
+import { AGARRE, GIRO_ARMA, aplicarRaza, clipsHeroicos, escalaDe, esHeroico, medirPierna, vaALaIzquierda, type ReposoPierna } from './heroicos';
 import type { CargadorPersonajes, IdModelo, ModeloActor, OpcionesModelo } from './types';
 
 /**
@@ -32,12 +34,19 @@ export interface OpcionesCargador {
 
 interface Plantilla {
   escena: THREE.Object3D;
+  /** Escala del modelo (KayKit 0,8; heroicos: la total de su raza). */
+  escala: number;
+  heroico: boolean;
   /** Clips filtrados a los huesos que existen en este modelo. */
   clips: Map<string, THREE.AnimationClip>;
   altura: number;
 }
 
 const ES_ESQUELETO = (id: IdModelo): boolean => id.startsWith('esqueleto-');
+/** Archivo de cada modelo dentro de la carpeta de personajes. */
+const archivoDe = (id: IdModelo): string => (esHeroico(id) ? `heroes/${id}.glb` : `${id}.glb`);
+const ANIM_HEROICAS = 'heroes/animaciones-heroicas.glb';
+const ARMAS_HEROICAS = 'heroes/armas-heroicas.glb';
 
 /**
  * GLTFLoader limpia los nombres de nodo con PropertyBinding.sanitizeNodeName (quita los puntos):
@@ -85,6 +94,9 @@ export function crearCargadorPersonajes(opciones: OpcionesCargador = {}): Cargad
   const plantillas = new Map<IdModelo, Plantilla>();
   let clipsBase: THREE.AnimationClip[] | null = null;
   let armas: THREE.Object3D | null = null;
+  let clipsHeroicosBase: THREE.AnimationClip[] | null = null;
+  let piernaAnim: ReposoPierna | null = null;
+  let armasHeroicas: THREE.Object3D | null = null;
   let activos = 0;
 
   function descargar(archivo: string): Promise<GLTF> {
@@ -98,6 +110,16 @@ export function crearCargadorPersonajes(opciones: OpcionesCargador = {}): Cargad
 
   function prepararPlantilla(id: IdModelo, gltf: GLTF, base: THREE.AnimationClip[]): Plantilla {
     const escena = gltf.scene;
+    const heroico = esHeroico(id);
+    const escala = heroico ? escalaDe(id).total : ESCALA_KAYKIT;
+    if (heroico) {
+      aplicarRaza(escena, escalaDe(id));
+      // LOD oculto de entrada.
+      escena.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh && o.name.endsWith('_lod')) o.visible = false;
+      });
+      base = [...clipsHeroicos(base, piernaAnim, medirPierna(escena)).values()];
+    }
     const nombres = new Set<string>();
     escena.traverse((o) => {
       nombres.add(o.name);
@@ -121,8 +143,8 @@ export function crearCargadorPersonajes(opciones: OpcionesCargador = {}): Cargad
         if (m.boundingBox) caja.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));
       }
     });
-    const altura = (caja.isEmpty() ? 2.5 : caja.max.y - Math.min(0, caja.min.y)) * ESCALA_KAYKIT;
-    return { escena, clips, altura };
+    const altura = (caja.isEmpty() ? 2.5 : caja.max.y - Math.min(0, caja.min.y)) * escala;
+    return { escena, clips, altura, escala, heroico };
   }
 
   const api: CargadorPersonajesKayKit = {
@@ -134,29 +156,41 @@ export function crearCargadorPersonajes(opciones: OpcionesCargador = {}): Cargad
     },
 
     async precargar(ids, progreso) {
-      const archivos: string[] = ['animaciones.glb', ...ids.map((i) => `${i}.glb`)];
-      if (ids.some(ES_ESQUELETO)) archivos.push('armas-esqueleto.glb');
+      const kaykit = ids.filter((i) => !esHeroico(i));
+      const heroicos = ids.filter((i) => esHeroico(i));
+      const archivos: string[] = ids.map(archivoDe);
+      if (kaykit.length) archivos.push('animaciones.glb');
+      if (kaykit.some(ES_ESQUELETO)) archivos.push('armas-esqueleto.glb');
+      if (heroicos.length) archivos.push(ANIM_HEROICAS, ARMAS_HEROICAS);
       let hechos = 0;
       progreso?.(0);
-      const resultados = await Promise.all(
+      const res = new Map<string, GLTF>();
+      await Promise.all(
         archivos.map((a) =>
           descargar(a).then((g) => {
             hechos++;
             progreso?.(hechos / archivos.length);
-            return g;
+            res.set(a, g);
           }),
         ),
       );
-      if (!clipsBase) {
-        const anim = resultados[0]!;
-        clipsBase = anim.animations;
+      if (!clipsBase && res.has('animaciones.glb')) {
+        clipsBase = res.get('animaciones.glb')!.animations;
         const informe = limpiarMovimientoRaiz(clipsBase);
         if (informe.length) console.info(`[actores] movimiento raíz quitado: ${informe.join(', ')}`);
       }
-      if (!armas && ids.some(ES_ESQUELETO)) armas = resultados[resultados.length - 1]!.scene;
-      ids.forEach((id, i) => {
-        if (!plantillas.has(id)) plantillas.set(id, prepararPlantilla(id, resultados[i + 1]!, clipsBase!));
-      });
+      if (!armas && res.has('armas-esqueleto.glb')) armas = res.get('armas-esqueleto.glb')!.scene;
+      if (!clipsHeroicosBase && res.has(ANIM_HEROICAS)) {
+        const g = res.get(ANIM_HEROICAS)!;
+        clipsHeroicosBase = g.animations;
+        piernaAnim = medirPierna(g.scene);
+      }
+      if (!armasHeroicas && res.has(ARMAS_HEROICAS)) armasHeroicas = res.get(ARMAS_HEROICAS)!.scene;
+      for (const id of ids) {
+        if (plantillas.has(id)) continue;
+        const base = esHeroico(id) ? clipsHeroicosBase! : clipsBase!;
+        plantillas.set(id, prepararPlantilla(id, res.get(archivoDe(id))!, base));
+      }
     },
 
     crear(id, op) {
@@ -169,22 +203,61 @@ export function crearCargadorPersonajes(opciones: OpcionesCargador = {}): Cargad
   function crearActor(id: IdModelo, pl: Plantilla, op: OpcionesModelo): ModeloActor {
     const modelo = clonarEsqueleto(pl.escena);
     modelo.rotation.y = GIRO_MODELO;
-    modelo.scale.setScalar(ESCALA_KAYKIT);
+    modelo.scale.setScalar(pl.escala);
     const raiz = new THREE.Group();
     raiz.name = `actor:${id}`;
     raiz.add(modelo);
 
     const huesos = new Map<string, THREE.Object3D>();
-    for (const n of ['handslot.r', 'handslot.l', 'head', 'chest']) {
-      const h = modelo.getObjectByName(limpio(n));
-      if (h) huesos.set(n, h);
+    if (pl.heroico) {
+      // Agarre: un grupo en cada mano que reproduce el espacio de `handslot` KayKit (donde se exportaron las armas).
+      for (const lado of ['r', 'l'] as const) {
+        const mano = modelo.getObjectByName(`hand_${lado}`);
+        if (!mano) continue;
+        const agarre = new THREE.Group();
+        agarre.name = `handslot${lado}`;
+        agarre.position.set(...AGARRE[lado].posicion);
+        agarre.rotation.set(...AGARRE[lado].rotacion);
+        agarre.scale.setScalar(AGARRE.escala);
+        mano.add(agarre);
+        huesos.set(`handslot.${lado}`, agarre);
+      }
+      const cabeza = modelo.getObjectByName('Head');
+      const pecho = modelo.getObjectByName('spine_03');
+      if (cabeza) huesos.set('head', cabeza);
+      if (pecho) huesos.set('chest', pecho);
+      for (const arma of op.equipo ?? []) {
+        const origen = armasHeroicas?.getObjectByName(limpio(arma));
+        const destino = huesos.get(vaALaIzquierda(arma) ? 'handslot.l' : 'handslot.r');
+        if (!origen || !destino) {
+          console.warn(`[actores] arma heroica «${arma}» no encontrada`);
+          continue;
+        }
+        const copia = origen.clone(true);
+        copia.traverse((o) => {
+          if ((o as THREE.Mesh).isMesh) o.castShadow = true;
+        });
+        const giro = GIRO_ARMA[arma];
+        if (giro) {
+          const g = new THREE.Group();
+          g.rotation.set(...giro);
+          g.add(copia);
+          destino.add(g);
+        } else destino.add(copia);
+      }
+    } else {
+      for (const n of ['handslot.r', 'handslot.l', 'head', 'chest']) {
+        const h = modelo.getObjectByName(limpio(n));
+        if (h) huesos.set(n, h);
+      }
     }
 
     // Equipo visible.
     const equipo = new Set(op.equipo ?? []);
-    modelo.traverse((o) => {
-      if (esEquipo(o)) o.visible = equipo.has(o.name) || equipo.has(limpio(o.name));
-    });
+    if (!pl.heroico)
+      modelo.traverse((o) => {
+        if (esEquipo(o)) o.visible = equipo.has(o.name) || equipo.has(limpio(o.name));
+      });
     // Armas de esqueleto (se clonan del archivo de armas; su transformación local se respeta: lleva la
     // descuantización de KHR_mesh_quantization).
     const colgar = (nombre: string | null | undefined, mano: 'handslot.r' | 'handslot.l'): void => {
@@ -206,10 +279,13 @@ export function crearCargadorPersonajes(opciones: OpcionesCargador = {}): Cargad
 
     // Mallas, materiales compartidos y caja de culling holgada (las muertes desplazan el cuerpo ~1 m).
     const mallas: THREE.Mesh[] = [];
+    const mallasLod: THREE.Mesh[] = [];
+    const mallasCerca: THREE.Mesh[] = [];
     modelo.traverse((o) => {
       if (!(o as THREE.Mesh).isMesh) return;
       const m = o as THREE.Mesh;
       mallas.push(m);
+      if (pl.heroico && (m as THREE.SkinnedMesh).isSkinnedMesh) (m.name.endsWith('_lod') ? mallasLod : mallasCerca).push(m);
       if ((m as THREE.SkinnedMesh).isSkinnedMesh) {
         const s = m as THREE.SkinnedMesh;
         s.computeBoundingSphere();
@@ -304,6 +380,11 @@ export function crearCargadorPersonajes(opciones: OpcionesCargador = {}): Cargad
           if (mat.name === 'Glow') continue;
           mat.emissive.copy(colorBrillo);
         }
+      },
+      nivelDetalle(lejos) {
+        if (!mallasLod.length) return;
+        for (const m of mallasLod) m.visible = lejos;
+        for (const m of mallasCerca) m.visible = !lejos;
       },
       sombras(activar) {
         for (const m of mallas) m.castShadow = activar;

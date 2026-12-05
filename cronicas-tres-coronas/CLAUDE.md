@@ -70,11 +70,12 @@ Panel de rendimiento: **F3** o botón «F3». Consola: `window.__dbg` (`estado()
 
 - **Entrega 0 · Cimientos:** hecha en local (motor, todo el contenido del prototipo como datos, simulación probada,
   escena de prueba). Puerta abierta: falta el repo `cronicas-tres-coronas` en GitHub y probar Pages en el S25.
-- **Entrega 1 · Héroe jugable:** programada, integrada y verificada en local (ver `docs/entregas/01.md`). Puerta
-  abierta: Emil tiene que jugarla en el S25 (necesita el repo + Pages). Sus opiniones se ajustan en
-  `src/content/feel.ts`.
+- **Entrega 1 · Héroe jugable:** ✅ cerrada. Emil la jugó en el S25 con el HTML único (`npm run paquete`): fluido,
+  movimiento/cámara/combate bien. Ajustes futuros de sensación: `src/content/feel.ts`.
+- **Cómo prueba Emil:** mientras no haya repo + Pages, con `npm run paquete` (HTML único que abre sin servidor).
 - **Siguiente:** entrega 2 · Mundo (`SPEC.md` §7): terreno por celdas, pueblos, vegetación, día/noche, clima.
-  Antes, si existe el repo `cronicas-tres-coronas`, subir el historial (`historial.bundle` en la copia de seguridad).
+  Emil dará sugerencias y datos antes de empezarla. Si existe el repo `cronicas-tres-coronas`, subir el historial
+  (`historial.bundle` en la copia de seguridad).
 
 ## Contexto y registros
 

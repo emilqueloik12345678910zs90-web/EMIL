@@ -12,4 +12,4 @@ historial y esta carpeta se borra de esta rama.
 git clone cronicas-tres-coronas/historial.bundle /ruta/cronicas-tres-coronas && cd /ruta/cronicas-tres-coronas && npm ci
 ```
 
-Última actualización: entrega 1 en curso (piezas hechas, falta integrarlas en `src/main.ts`). Ver `CLAUDE.md` → «Estado actual».
+Última actualización: entrega 1 integrada y verificada en local (ver `docs/entregas/01.md`).

@@ -46,7 +46,7 @@ fórmulas de recompensa, habilidades por uso y curvas de nivel.
 - **Horarios** (`schedule.ts`): horario explícito o derivado del oficio (port de `sched()`).
 - **Rumores** (`rumors.ts`): filtrados por banderas (`requiere`/`invalida`) y reino.
 
-## Escena de prueba (entrega 0)
+## Escena de prueba (entrega 0; la cápsula se retiró en la entrega 1)
 
 - Terreno de 240 m con colinas por función de altura, camino en cruz, 220 árboles y 70 piedras instanciados y una
   torre como hito: **14 llamadas de dibujo**.
@@ -57,6 +57,36 @@ fórmulas de recompensa, habilidades por uso y curvas de nivel.
 - Cielo por shader con ciclo de día, sol con una sombra que sigue al jugador, niebla del color del horizonte.
 - HUD: reloj, objetivo actual del Acto I, pantalla completa (con bloqueo a horizontal si el navegador lo permite) y
   botón F3. En vertical, aviso «Gira el móvil».
+
+## Combate y héroe (entrega 1)
+
+- **Héroe** (`src/combat/heroe.ts`): el joystick mueve relativo a la cámara (andar 3,2 m/s, correr 6,4 m/s con el
+  joystick al fondo o Mayús). Acciones: Atacar (combo de 3 golpes; tocar de nuevo al final del golpe encadena),
+  Esquivar (voltereta de 3,6 m; 0,4 s sin recibir daño; gasta aguante), Habilidad de clase, Fijar, Poción.
+  Teclado: J atacar, K habilidad, L/Espacio esquivar, Tab fijar, H poción.
+- **Héroe por clase:** guerrero → caballero, mago → maga, pícaro → pícaro, explorador → encapuchado (ballesta),
+  clérigo → bárbaro. Botón «Héroe» (arriba) o `?clase=` para probar los cinco.
+- **Habilidades:** Torbellino (radio 4, ×1,6), Bola de fuego (int·2 + d8 + nivel·2, área 3,5), Puñalada (salta a
+  la espalda de un enemigo a ≤ 9 m, ×2,2), Luz sanadora (8 + int·2 + nivel·2), Ráfaga (3 flechas, ×0,9).
+  Enfriamiento 1,2 s. Cifras del prototipo.
+- **Esqueletos** (`src/combat/enemigo.ts` + `src/sim/enemy-ai.ts`): dormidos hasta que te ven; persiguen; como
+  mucho 2 atacan a la vez (los demás rodean). **Antes de cada golpe brillan en naranja 0,75 s** (1 s el hechicero,
+  que dispara): es la ventana para esquivar. Golpearlos mientras preparan les corta el ataque.
+- **Daños:** fórmulas del prototipo (`src/sim/combat.ts`): el golpe enemigo tira d20 contra tu defensa (bloqueo si
+  falla). Al golpear: pausa de 0,06 s (0,11 en crítico), sacudida de cámara, chispas y número.
+- **Progresión visible:** golpear sube Armas cortas (o Destrucción/Arquería), esquivar y bloquear suben Bloqueo y
+  esquiva, curar sube Restauración; cada rango da experiencia de nivel. Avisos «Armas cortas 6», «¡Nivel 2!».
+- **Muerte:** pantalla «Has caído» → «Volver a levantarse» en el punto de inicio con todo lleno.
+- **Campo de práctica:** 4 esqueletos al norte del inicio; reaparecen 10 s después de morir si no estás cerca.
+- **Ajustes de sensación:** todos en `src/content/feel.ts`.
+
+## Física y cámara (entrega 1)
+
+- Rapier (`src/physics/`): terreno como heightfield, troncos, rocas y torre como colisionadores; los personajes usan un
+  controlador cinemático (sube escalones de 0,35 m y pendientes de hasta 45°, se pega al suelo). Los personajes no se
+  empujan entre sí (la IA los separa).
+- Cámara (`src/render/camera.ts`): no atraviesa paredes (rayo contra el escenario), sacudida en tiempo real, y con un
+  objetivo fijado gira para encuadrar héroe y enemigo; se suelta sola si muere o se aleja.
 
 ## Herramientas
 

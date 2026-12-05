@@ -8,8 +8,8 @@ wyverns han vuelto.
 
 ## Estado
 
-Entrega 0 · Cimientos: motor, contenido completo del prototipo como datos, simulación probada y una escena de prueba
-con una cápsula que se mueve con el joystick. Ver `docs/entregas/00.md`.
+Entrega 1 · Héroe jugable: héroe KayKit animado con física, cámara, botones táctiles y combate contra esqueletos
+(combo, esquiva, cinco habilidades de clase, progresión por uso). Ver `docs/entregas/01.md` (y `00.md`).
 
 ## Para desarrolladores
 

@@ -54,6 +54,7 @@ export function instalarDbg(d: {
   s: Services;
   jugador: JugadorDbg | null;
   combate: Combate | null;
+  camaraYaw?: () => number;
   entrada: Entrada;
   quality: QualityManager;
   personaje: Personaje;
@@ -70,6 +71,7 @@ export function instalarDbg(d: {
       dia: d.s.clock.dia,
       jugador: d.jugador ? { x: d.jugador.pos.x, y: d.jugador.pos.y, z: d.jugador.pos.z, recorrido: d.jugador.recorrido } : null,
       calidad: d.quality.nivel,
+      camaraYaw: d.camaraYaw?.() ?? null,
       escala: d.quality.escala,
       fps: d.fps(),
       llamadas: d.llamadas(),

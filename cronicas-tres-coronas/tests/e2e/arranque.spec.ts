@@ -20,7 +20,7 @@ test('arranca sin errores y pasa el autotest', async ({ page }) => {
   expect(errores).toEqual([]);
 });
 
-test('el joystick táctil mueve la cápsula', async ({ page }) => {
+test('el joystick táctil mueve al héroe', async ({ page }) => {
   await abrir(page);
   const antes = await page.evaluate(() => (window.__dbg!.estado().jugador as { recorrido: number }).recorrido);
   // Toque en la mitad izquierda arrastrando hacia arriba (= adelante).

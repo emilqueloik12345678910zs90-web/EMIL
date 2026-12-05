@@ -43,7 +43,7 @@ interface GameModule {
 | `clock: GameClock` | `core/time.ts` | `main.ts` (avanza en el paso fijo) | hora del mundo; 1 día = 48 min reales |
 | `rng: Rng` | `core/rng.ts` | `main.ts` | aleatoriedad determinista |
 | `QualityManager` | `core/quality.ts` | `main.ts` | nivel `low/med/high` y escala dinámica |
-| `FixedLoop` | `core/loop.ts` | `main.ts` | paso fijo 1/30 s, máx. 5 pasos por fotograma |
+| `FixedLoop` | `core/loop.ts` | `main.ts` | paso fijo 1/30 s, máx. 5 pasos por fotograma; `pausaGolpe(s)` (hitstop) |
 
 ## 4. Bus de eventos
 
@@ -75,6 +75,13 @@ Tipado en `EventMap` (`src/core/events.ts`). `emit(nombre, datos)`, `on` (devuel
 | `reputacionCambiada` | facción, valor, delta | efectos | interfaz, NPC |
 | `partidaGuardada` | ranura | guardado | interfaz |
 | `calidadCambiada` | nivel | calidad | render, cielo, efectos |
+| `golpeConectado` | atacante, objetivo, daño, crítico, tipo (golpe/bloqueo/esquiva), posición, alJugador | combate | efectos, sonido, barras |
+| `avisoAtaque` | atacante, tiempo, posición | combate (IA) | efectos, sonido |
+| `esquivaIniciada` | quién, dirección | héroe | efectos, sonido |
+| `objetivoFijado` | id \| null | combate | botones |
+| `jugadorMuerto` / `jugadorReaparecio` | posición | combate | barras (pantalla de muerte), sonido |
+| `recursosJugador` | vida, maná, aguante y sus máximos (solo si cambian) | combate | barras |
+| `xpGanada` | cantidad, total, siguiente, motivo | combate | barras |
 
 Para añadir un evento: tipo en `EventMap` + fila en esta tabla, en el mismo commit.
 
@@ -123,3 +130,20 @@ Para añadir un evento: tipo en `EventMap` + fila en esta tabla, en el mismo com
 `med`: sombras 1024, bloom a media resolución, ragdoll, pixel ratio ≤ 1,5, visión 220 m.
 `high`: sombras 2048, tela, antialias, pixel ratio ≤ 2, visión 350 m; WebGPU + TSL solo aquí y con respaldo WebGL 2.
 Bajar calidad **nunca** cambia la jugabilidad.
+
+## Entrega 1: piezas nuevas y orden de módulos
+
+Orden de registro: `sky, world, physics, combat, camera, sfx, vfx, ui, barras, botones, perf, render`.
+El combate va antes de la cámara (la cámara sigue la posición ya actualizada del héroe a través de un objeto
+`seguible` compartido) y la interfaz después.
+
+| Pieza | Contrato | Implementación |
+| --- | --- | --- |
+| Actores KayKit | `src/actors/types.ts` | `loader.ts`, `animator.ts`, `clips.ts` |
+| Física | `src/physics/types.ts` | `world.ts` (Rapier), `character.ts` |
+| Efectos | `src/render/vfx/types.ts` | `effects.ts` (pools, 1 llamada por tipo) |
+| Sonido | `src/audio/types.ts` | `sfx.ts` (Web Audio sintetizado) |
+| Entrada | `Entrada.pulsar/consumir/pendiente` (acciones caducan a 0,35 s) | `src/ui/input.ts`, `combat-buttons.ts` |
+| Reglas | `src/sim/fighter.ts`, `src/sim/enemy-ai.ts` (puras, probadas) | `src/combat/*.ts` las aplica en 3D |
+
+`locomocion()` del animador corta un clip de una vez: solo se llama cuando el héroe/enemigo está libre.

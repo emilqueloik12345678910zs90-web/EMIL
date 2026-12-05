@@ -9,6 +9,7 @@ import type { Rng } from '../core/rng';
 import type { CargadorPersonajes, Objetivo } from '../actors/types';
 import type { Fisica } from '../physics/types';
 import type { Efectos } from '../render/vfx/types';
+import type { Sfx } from '../audio/types';
 import { ataqueEnemigo, danoJugador, type Golpe } from '../sim/combat';
 import { golpeAlcanza, golpear, matar, type Percepcion } from '../sim/enemy-ai';
 import {
@@ -48,11 +49,21 @@ export interface DepsCombate {
   pausaGolpe(segundos: number): void;
   /** Punto de aparición del héroe. */
   inicio: { x: number; z: number };
+  /** Lo que sigue la cámara: el combate copia aquí la posición del héroe y lee el giro de la cámara. */
+  seguible: { readonly visual: THREE.Vector3; yawCamara: number };
+  /** Interfaz y sonido (opcionales: el combate funciona sin ellos, p. ej. en pruebas). */
+  sfx?: Sfx | null;
+  botones?: { habilidad(nombre: string, coste: number, disponible: boolean, enfriamiento0a1: number): void; pociones(n: number): void } | null;
+  barras?: { objetivo(nombre: string | null, vida: number, vidaMax: number): void } | null;
 }
 
 export interface Combate extends GameModule {
   readonly heroe: Heroe;
   readonly enemigos: readonly Enemigo[];
+  /** Posición de un actor por id ('jugador' o un enemigo), para efectos. */
+  posicionDe(id: string): THREE.Vector3 | null;
+  /** Pasa a la siguiente clase (botón de pruebas «Cambiar héroe»). */
+  siguienteClase(): void;
   aparecer(variante: VarianteEsqueleto, x: number, z: number, nivel?: number, dormido?: boolean): Enemigo;
   /** Coloca el grupo de prueba de la entrega 1 (cuatro esqueletos) cerca de (x, z). */
   campoDePractica(x: number, z: number): void;
@@ -80,6 +91,7 @@ export function crearCombate(d: DepsCombate): Combate {
   const pendientesPractica: { variante: VarianteEsqueleto; x: number; z: number; t: number }[] = [];
   let contador = 0;
   let muertoAvisado = false;
+  let pasos = 0;
 
   // Vectores de trabajo (cero asignaciones por paso).
   const v1 = new THREE.Vector3();
@@ -220,6 +232,7 @@ export function crearCombate(d: DepsCombate): Combate {
 
   function ataqueBasico(): void {
     const clase = POR_ID.clase.get(p.clase);
+    d.sfx?.tocar(clase?.aDistancia ? (p.clase === 'mago' ? 'fuego' : 'flecha') : 'tajo', { volumen: clase?.aDistancia ? 0.6 : 1 });
     if (clase?.aDistancia) {
       const blanco = elegirBlanco(ALCANCE_DISTANCIA);
       if (blanco) heroe.encarar(blanco.posicion.x, blanco.posicion.z);
@@ -252,6 +265,7 @@ export function crearCombate(d: DepsCombate): Combate {
     const pos = heroe.pos;
     switch (def.forma) {
       case 'circulo': {
+        d.sfx?.tocar('tajo', { tono: 0.8 });
         efectos.onda(pos, def.alcance, def.color, 0.45);
         for (const e of vivosCerca(def.alcance + 0.4).slice()) danarEnemigo(e, danoHabilidad(p, rng), def.entrena);
         break;
@@ -263,7 +277,9 @@ export function crearCombate(d: DepsCombate): Combate {
         const hasta = blanco
           ? centro(blanco, new THREE.Vector3())
           : new THREE.Vector3(pos.x - Math.sin(heroe.rumbo) * 12, pos.y + 0.5, pos.z - Math.cos(heroe.rumbo) * 12);
+        d.sfx?.tocar('fuego');
         efectos.proyectil(desde, hasta, 'fuego', () => {
+          d.sfx?.tocar('fuego', { tono: 0.6 });
           const suelo = new THREE.Vector3(hasta.x, d.fisica.alturaSuelo(hasta.x, hasta.z), hasta.z);
           efectos.onda(suelo, def.area ?? 3, def.color, 0.5);
           for (const e of enemigos) {
@@ -286,6 +302,7 @@ export function crearCombate(d: DepsCombate): Combate {
         heroe.teletransportar(blanco.posicion.x + Math.sin(a) * 1.2, blanco.posicion.z + Math.cos(a) * 1.2);
         heroe.encarar(blanco.posicion.x, blanco.posicion.z);
         efectos.onda(heroe.pos, 2, def.color, 0.35);
+        d.sfx?.tocar('esquiva');
         danarEnemigo(blanco, danoHabilidad(p, rng), def.entrena);
         break;
       }
@@ -293,6 +310,7 @@ export function crearCombate(d: DepsCombate): Combate {
         const cura = Math.min(vidaMax(p) - p.vida, curacionLuz(p));
         p.vida += cura;
         efectos.onda(pos, def.alcance, def.color, 0.6);
+        d.sfx?.tocar('curacion');
         efectos.numero(v1.copy(pos).setY(pos.y + 2), `+${Math.round(cura)}`, 'curacion');
         if (cura > 0) entrenarHabilidad(p, 'restauracion', cura * ENTRENAMIENTO.curacionPorPunto, bus);
         break;
@@ -300,6 +318,7 @@ export function crearCombate(d: DepsCombate): Combate {
       case 'multiDisparo': {
         const blancos = vivosCerca(def.alcance).slice(0, def.objetivos ?? 3);
         if (blancos[0]) heroe.encarar(blancos[0].posicion.x, blancos[0].posicion.z);
+        d.sfx?.tocar('flecha');
         for (const b of blancos) {
           const desde = origenDisparo(new THREE.Vector3());
           efectos.proyectil(desde, centro(b, new THREE.Vector3()), 'flecha', () => {
@@ -390,8 +409,10 @@ export function crearCombate(d: DepsCombate): Combate {
     },
 
     update(dt) {
+      heroe.yawCamara = d.seguible.yawCamara;
       const l = heroe.luchador;
       const accionAntes = l.accion;
+      const recorridoAntes = heroe.recorrido;
       const impacto = heroe.update(dt);
 
       // Al empezar un golpe, el héroe se encara con su blanco (imantación suave).
@@ -407,6 +428,7 @@ export function crearCombate(d: DepsCombate): Combate {
       if (heroe.fijado) efectos.marcarObjetivo(heroe.fijado.posicion);
 
       if (heroe.ultimaPocion > 0) {
+        d.sfx?.tocar('pocion');
         efectos.numero(v1.copy(heroe.pos).setY(heroe.pos.y + 2), `+${heroe.ultimaPocion}`, 'curacion');
         heroe.ultimaPocion = 0;
       }
@@ -512,11 +534,27 @@ export function crearCombate(d: DepsCombate): Combate {
         if (heroe.fijado) fijar(null);
         bus.emit('jugadorMuerto', { posicion: aEvento(heroe.pos) });
       }
+      // Pasos (cada ~1,6 m andando).
+      pasos += heroe.recorrido - recorridoAntes;
+      if (pasos > 1.6) {
+        pasos = 0;
+        d.sfx?.tocar('paso', { volumen: 0.35 });
+      }
       emitirRecursos();
     },
 
     render(dt, alpha) {
       heroe.render(dt, alpha);
+      d.seguible.visual.copy(heroe.visual);
+      // Interfaz: habilidad, pociones y vida del objetivo fijado (los componentes solo tocan el DOM si cambia algo).
+      const hab = POR_ID.clase.get(p.clase)?.habilidad;
+      if (hab && d.botones) {
+        const l = heroe.luchador;
+        d.botones.habilidad(hab.nombre, hab.coste, p.mana >= hab.coste || p.pocionesMana > 0, l.enfriamientoHabilidad / 1.2);
+        d.botones.pociones(p.pociones);
+      }
+      const fij = heroe.fijado as Enemigo | null;
+      d.barras?.objetivo(fij ? fij.nombre : null, fij ? Math.max(0, fij.vida) : 0, fij ? fij.stats.vida : 1);
       for (const e of enemigos) {
         // Animación a menor frecuencia lejos del héroe.
         const dist = distancia2D(e.posicion, heroe.pos);
@@ -551,6 +589,16 @@ export function crearCombate(d: DepsCombate): Combate {
       muertoAvisado = false;
       bus.emit('jugadorReaparecio', { posicion: aEvento(heroe.pos) });
       emitirRecursos();
+    },
+
+    posicionDe(id) {
+      if (id === 'jugador') return heroe.pos;
+      return enemigos.find((e) => e.id === id)?.posicion ?? null;
+    },
+
+    siguienteClase() {
+      const orden: ClassId[] = ['guerrero', 'mago', 'picaro', 'clerigo', 'explorador'];
+      combate.cambiarClase(orden[(orden.indexOf(p.clase) + 1) % orden.length] ?? 'guerrero');
     },
 
     limpiar() {

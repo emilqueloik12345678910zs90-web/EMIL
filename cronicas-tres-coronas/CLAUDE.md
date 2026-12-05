@@ -32,7 +32,8 @@ documentas. **Todo en español**: código, comentarios, documentación, commits 
 
 Parámetros de URL: `?q=low|med|high`, `?systems=world,player,camera`, `?demo=1`, `?debug=1` (panel), `?seed=N`.
 Panel de rendimiento: **F3** o botón «F3». Consola: `window.__dbg` (`estado()`, `tp`, `setTime`, `give`,
-`startQuest`, `advance`, `talkTo`, `mover`, `soltar`, `calidad`).
+`startQuest`, `advance`, `talkTo`, `mover`, `soltar`, `calidad`, `spawn`, `pulsar`, `clase`, `reaparecer`,
+`autotest('combate'|'esquiva')`). `?clase=` elige héroe. `npm run assets` regenera los modelos KayKit.
 
 ## Arquitectura en una línea por carpeta
 
@@ -69,11 +70,11 @@ Panel de rendimiento: **F3** o botón «F3». Consola: `window.__dbg` (`estado()
 
 - **Entrega 0 · Cimientos:** hecha en local (motor, todo el contenido del prototipo como datos, simulación probada,
   escena de prueba). Puerta abierta: falta el repo `cronicas-tres-coronas` en GitHub y probar Pages en el S25.
-- **Entrega 1 · Héroe jugable:** en curso. Hechos y con pruebas: recursos KayKit (2,9 MB), actores animados, física
-  Rapier + cámara, botones/barras/efectos/sonido, reglas de combate e IA de esqueleto, módulo de combate.
-  **Siguiente:** integrar todo en `src/main.ts` (retirar `player-capsule.ts`), smoke/e2e con autotests `combate` y
-  `esquiva`, capturas, `docs/entregas/01.md`.
-- **Después:** entrega 2 (mundo y ciudades) según `SPEC.md`.
+- **Entrega 1 · Héroe jugable:** programada, integrada y verificada en local (ver `docs/entregas/01.md`). Puerta
+  abierta: Emil tiene que jugarla en el S25 (necesita el repo + Pages). Sus opiniones se ajustan en
+  `src/content/feel.ts`.
+- **Siguiente:** entrega 2 · Mundo (`SPEC.md` §7): terreno por celdas, pueblos, vegetación, día/noche, clima.
+  Antes, si existe el repo `cronicas-tres-coronas`, subir el historial (`historial.bundle` en la copia de seguridad).
 
 ## Contexto y registros
 

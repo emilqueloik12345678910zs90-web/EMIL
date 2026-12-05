@@ -8,16 +8,24 @@ import { parseParams } from './core/params';
 import { QualityManager } from './core/quality';
 import { Rng } from './core/rng';
 import { GameClock } from './core/time';
-import { crearJugador } from './actors/player-capsule';
+import * as THREE from 'three';
+import { crearCargadorPersonajes } from './actors/loader';
+import { crearSfx } from './audio/sfx';
+import { crearCombate } from './combat/combate';
+import type { ClassId } from './content';
 import { instalarDbg } from './debug/dbg';
 import { crearPanelRendimiento } from './debug/perf-panel';
 import { autotestArranque } from './debug/autotests/arranque';
+import { crearFisica } from './physics/world';
+import { crearEfectos } from './render/vfx/effects';
 import { crearCamara } from './render/camera';
 import { crearRender } from './render/renderer';
 import { crearCielo } from './render/sky';
 import { MotorMisiones } from './sim/quests';
 import { crearPersonaje } from './sim/state';
 import { restaurar } from './sim/stats';
+import { crearBarras } from './ui/bars';
+import { crearBotonesCombate } from './ui/combat-buttons';
 import { crearHud } from './ui/hud';
 import { Entrada } from './ui/input';
 import { crearTerreno } from './world/test-terrain';
@@ -35,7 +43,11 @@ async function arrancar(): Promise<void> {
   const quality = new QualityManager(bus, params.quality ?? 'med');
 
   // Estado de juego en simulación pura (aún sin interfaz de diálogo: la usan __dbg y las pruebas).
-  const personaje = crearPersonaje('Viajero', 'humano', 'guerrero', 'soldado');
+  // ?clase=mago|picaro|clerigo|explorador para probar los cinco héroes (el creador de personaje llega en la entrega 5).
+  const clases: ClassId[] = ['guerrero', 'mago', 'picaro', 'clerigo', 'explorador'];
+  const claseUrl = new URLSearchParams(location.search).get('clase') as ClassId | null;
+  const clase: ClassId = claseUrl && clases.includes(claseUrl) ? claseUrl : 'guerrero';
+  const personaje = crearPersonaje('Viajero', 'humano', clase, 'soldado');
   restaurar(personaje);
   const misiones = new MotorMisiones(personaje, rng, bus);
   misiones.conectar(bus);
@@ -46,16 +58,63 @@ async function arrancar(): Promise<void> {
   const entrada = new Entrada(raiz);
   const cielo = crearCielo(render.scene, quality);
   const mundo = crearTerreno(render.scene);
-  const jugador = crearJugador(render.scene, entrada);
-  const camara = crearCamara(jugador, entrada);
+  const fisica = crearFisica();
+  const cargador = crearCargadorPersonajes();
+  // La cámara sigue a este objeto; el combate le copia la posición del héroe y lee de él el giro de cámara.
+  const seguible = { visual: new THREE.Vector3(0, 0, 6), yawCamara: 0 };
+  const camara = crearCamara(seguible, entrada, fisica);
+  const sfx = crearSfx();
+  const efectos = crearEfectos(render.scene, () => camara.camara, quality, {
+    posicionDe: (id) => combate.posicionDe(id),
+  });
   const hud = crearHud(raiz);
+  const barras = crearBarras(raiz, { nivelInicial: personaje.nivel });
+  const botones = crearBotonesCombate(raiz, entrada, { sfx });
+  const INICIO = { x: 0, z: 6 };
+  const combate = crearCombate({
+    scene: render.scene,
+    entrada,
+    fisica,
+    cargador,
+    personaje,
+    camara,
+    efectos,
+    pausaGolpe: (seg) => loop.pausaGolpe(seg),
+    inicio: INICIO,
+    seguible,
+    sfx,
+    botones,
+    barras,
+  });
+  barras.alReaparecer = () => combate.reaparecer();
+  botones.alCambiarHeroe = () => combate.siguienteClase();
   const perf = crearPanelRendimiento(raiz, render.renderer, quality, () => render.fps);
   render.camara = camara.camara;
   hud.alDepurar = () => perf.alternar();
 
-  reg.register(cielo).register(mundo).register(jugador).register(camara).register(hud).register(perf).register(render);
+  // Modelos y animaciones (2,9 MB) antes de crear actores.
+  const carga = document.getElementById('carga');
+  await cargador.precargar(['caballero', 'maga', 'picaro', 'barbaro', 'encapuchado', 'esqueleto-guerrero', 'esqueleto-picaro', 'esqueleto-mago', 'esqueleto-esbirro'], (f) => {
+    if (carga) carga.textContent = `Cargando héroes… ${Math.round(f * 100)} %`;
+  });
+
+  // El combate va antes de la cámara (la cámara sigue la posición ya actualizada) y la interfaz al final.
+  reg
+    .register(cielo)
+    .register(mundo)
+    .register(fisica)
+    .register(combate)
+    .register(camara)
+    .register(sfx)
+    .register(efectos)
+    .register(hud)
+    .register(barras)
+    .register(botones)
+    .register(perf)
+    .register(render);
   await reg.initAll(s);
-  const hayJugador = reg.estaHabilitado('player');
+  const hayJugador = reg.estaHabilitado('combat');
+  if (hayJugador) combate.campoDePractica(0, -10);
 
   misiones.iniciar(INTRO.misionInicial);
   const actualizarObjetivo = (): void => hud.objetivo(misiones.etapaActual(INTRO.misionInicial)?.objetivo ?? '');
@@ -64,7 +123,9 @@ async function arrancar(): Promise<void> {
 
   const dbg = instalarDbg({
     s,
-    jugador: hayJugador ? jugador : null,
+    jugador: hayJugador ? combate.heroe : null,
+    combate: hayJugador ? combate : null,
+    camaraYaw: () => camara.yaw,
     entrada,
     quality,
     personaje,
@@ -80,7 +141,7 @@ async function arrancar(): Promise<void> {
     step: (dt) => {
       clock.update(dt);
       reg.update(dt);
-      if (hayJugador) cielo.objetivo.copy(jugador.pos);
+      if (hayJugador) cielo.objetivo.copy(combate.heroe.pos);
     },
     render: (dt, alpha) => reg.render(dt, alpha),
   });

@@ -17,7 +17,7 @@ export function crearHud(raiz: HTMLElement): Hud {
       <button class="boton-icono" data-id="pantalla" aria-label="Pantalla completa">⛶</button>
       <button class="boton-icono" data-id="debug" aria-label="Rendimiento">F3</button>
     </div>
-    <div class="hud-titulo">Crónicas de las Tres Coronas · Entrega 0</div>`;
+    `;
   const q = <T extends HTMLElement>(id: string): T => el.querySelector(`[data-id="${id}"]`) as T;
   const reloj = q('reloj');
   const objetivo = q('objetivo');

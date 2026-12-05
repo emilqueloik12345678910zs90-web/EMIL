@@ -61,6 +61,13 @@ async function probarVista(browser: Browser, v: (typeof VISTAS)[number], errores
     const res = await page.evaluate(() => window.__dbg!.autotests['arranque']);
     if (res !== 'PASS') errores.push(`[${v.nombre}] AUTOTEST FAIL arranque ${res}`);
     else console.log(`[${v.nombre}] AUTOTEST PASS arranque (${Date.now() - t0} ms)`);
+    if (v.nombre === 'movil-horizontal') {
+      for (const t of ['combate', 'esquiva'] as const) {
+        const ok = await page.evaluate((n) => window.__dbg!.autotest(n), t);
+        if (!ok) errores.push(`[${v.nombre}] AUTOTEST FAIL ${t} ${await page.evaluate((n) => window.__dbg!.autotests[n], t)}`);
+        else console.log(`[${v.nombre}] AUTOTEST PASS ${t}`);
+      }
+    }
     // Encuadre estable para comparar capturas antes/después.
     await page.evaluate(() => {
       window.__dbg!.tp(0, 6);
@@ -85,7 +92,12 @@ async function main(): Promise<void> {
   mkdirSync(SALIDA, { recursive: true });
   let servidor: ChildProcess | null = null;
   if (!urlExterna) {
-    servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort'], { cwd: RAIZ, stdio: 'ignore' });
+    servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort'], {
+      cwd: RAIZ,
+      stdio: 'ignore',
+      // Grupo de procesos propio: al acabar se cierra npx Y el vite que cuelga de él.
+      detached: true,
+    });
     await esperarServidor(URL_BASE);
   }
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -94,7 +106,13 @@ async function main(): Promise<void> {
     for (const v of VISTAS) await probarVista(browser, v, errores);
   } finally {
     await browser.close();
-    servidor?.kill();
+    if (servidor?.pid) {
+      try {
+        process.kill(-servidor.pid, 'SIGTERM');
+      } catch {
+        servidor.kill();
+      }
+    }
   }
   if (errores.length > 0) {
     console.error(`\nSMOKE FALLA (${errores.length}):`);

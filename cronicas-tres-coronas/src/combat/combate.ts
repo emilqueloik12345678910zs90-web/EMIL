@@ -559,6 +559,8 @@ export function crearCombate(d: DepsCombate): Combate {
         // Animación a menor frecuencia lejos del héroe.
         const dist = distancia2D(e.posicion, heroe.pos);
         e.modelo.animador.intervalo = dist > 30 ? 3 : dist > 15 ? 2 : 1;
+        // Malla simplificada (LOD) a partir de ~25 m (solo modelos heroicos; en KayKit no hace nada).
+        e.modelo.nivelDetalle(dist > 25);
         e.render(dt, alpha);
       }
       // Estela del arma durante la parte activa de un golpe cuerpo a cuerpo.

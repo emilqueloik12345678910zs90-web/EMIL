@@ -10,6 +10,7 @@ import { Rng } from './core/rng';
 import { GameClock } from './core/time';
 import * as THREE from 'three';
 import { crearCargadorPersonajes } from './actors/loader';
+import { EQUIPO_HEROICO } from './content/feel';
 import { crearSfx } from './audio/sfx';
 import { crearCombate } from './combat/combate';
 import type { ClassId } from './content';
@@ -93,9 +94,11 @@ async function arrancar(): Promise<void> {
   render.camara = camara.camara;
   hud.alDepurar = () => perf.alternar();
 
-  // Modelos y animaciones (2,9 MB) antes de crear actores.
+  // Héroes heroicos (Quaternius) y esqueletos KayKit antes de crear actores. Solo se descarga el héroe de cada
+  // clase y los esqueletos (las muestras de raza son del banco).
   const carga = document.getElementById('carga');
-  await cargador.precargar(['caballero', 'maga', 'picaro', 'barbaro', 'encapuchado', 'esqueleto-guerrero', 'esqueleto-picaro', 'esqueleto-mago', 'esqueleto-esbirro'], (f) => {
+  const heroes = Object.values(EQUIPO_HEROICO).map((e) => e.modelo);
+  await cargador.precargar([...heroes, 'esqueleto-guerrero', 'esqueleto-picaro', 'esqueleto-mago', 'esqueleto-esbirro'], (f) => {
     if (carga) carga.textContent = `Cargando héroes… ${Math.round(f * 100)} %`;
   });
 

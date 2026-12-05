@@ -48,7 +48,9 @@ const RAZAS: Fila = (['raza-humano', 'raza-elfo', 'raza-enano', 'raza-orco', 'ra
 }));
 const esq = ESQUELETOS.guerrero;
 const ESQ = { id: esq.modelo as IdModelo, op: { estilo: esq.estilo, armaDerecha: esq.arma, armaIzquierda: esq.escudo } as OpcionesModelo, etiqueta: 'esqueleto' };
-const FILA: Fila = [...(q.get('fila') === 'razas' ? RAZAS : CLASES), ESQ];
+// ?fila=par&clase=mago → solo el héroe de esa clase y el esqueleto, de cerca.
+const PAR = q.get('fila') === 'par';
+const FILA: Fila = PAR ? [CLASES.find((c) => c.etiqueta === (q.get('clase') ?? 'guerrero'))!, ESQ] : [...(q.get('fila') === 'razas' ? RAZAS : CLASES), ESQ];
 
 // ?agarre=x,y,z,rx,ry,rz,escala (mano derecha; la izquierda en espejo) para ajustar AGARRE a ojo.
 if (q.has('agarre')) {
@@ -100,6 +102,9 @@ async function iniciar(): Promise<void> {
     const c = q.get('cam')!.split(',').map(Number);
     camara.position.set(c[0]!, c[1]!, c[2]!);
     camara.lookAt(c[3]!, c[4]!, c[5]!);
+  } else if (PAR) {
+    camara.position.set(0, 1.15, 3.6);
+    camara.lookAt(0, 0.95, 0);
   } else {
     camara.position.set(0, 1.25, 7.2);
     camara.lookAt(0, 0.95, 0);

@@ -12,4 +12,4 @@ historial y esta carpeta se borra de esta rama.
 git clone cronicas-tres-coronas/historial.bundle /ruta/cronicas-tres-coronas && cd /ruta/cronicas-tres-coronas && npm ci
 ```
 
-Última actualización: entrega 1b en curso (packs Quaternius descargados, tubería `npm run assets:heroes`, banco `bancos/heroicos.html`). Los packs no van en git: ver la cabecera de `tools/heroes.ts` para volver a descargarlos en `assets-raw/quaternius/`.
+Última actualización: entrega 1b hecha (héroes Quaternius en el juego, `docs/entregas/01b.md`), pendiente de la prueba de Emil en el S25. Los packs no van en git: ver la cabecera de `tools/heroes.ts` para volver a descargarlos en `assets-raw/quaternius/`.

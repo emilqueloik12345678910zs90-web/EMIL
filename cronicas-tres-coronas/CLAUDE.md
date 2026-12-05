@@ -73,11 +73,13 @@ Panel de rendimiento: **F3** o botón «F3». Consola: `window.__dbg` (`estado()
 - **Entrega 1 · Héroe jugable:** ✅ cerrada. Emil la jugó en el S25 con el HTML único (`npm run paquete`): fluido,
   movimiento/cámara/combate bien. Ajustes futuros de sensación: `src/content/feel.ts`.
 - **Cómo prueba Emil:** mientras no haya repo + Pages, con `npm run paquete` (HTML único que abre sin servidor).
-- **Siguiente: entrega 1b · Personajes heroicos** (plan aprobado por Emil: `docs/planes/entrega-1b.md`). Cambiar
-  héroe y NPC de KayKit (chibi) a Quaternius CC0 (Universal Base Characters «superhéroe», Modular Character
-  Outfits – Fantasy, Universal Animation Library): proporciones de 7–8 cabezas. Los esqueletos KayKit se quedan.
-  Hace falta una sesión con internet (entorno «emil») para descargar los packs. Después: entrega 2 · Mundo.
-  Si existe el repo `cronicas-tres-coronas`, subir el historial (`historial.bundle` en la copia de seguridad).
+- **Entrega 1b · Personajes heroicos:** hecha en local (`docs/entregas/01b.md`); **pendiente de que Emil la pruebe
+  en el S25**. Héroes Quaternius CC0 (7–8 cabezas) con trajes Explorador/Campesino recoloreados y cabezas de raza
+  (orco y dracónido «más bestias», elegido por Emil). Esqueletos siguen siendo KayKit.
+  Regenerar: `npm run assets:heroes [id…|animaciones|armas]` (packs en `assets-raw/quaternius/`, no van a git).
+  Banco: `bancos/heroicos.html?fila=clases|razas|par`.
+- **Siguiente: entrega 2 · Mundo** (si Emil da el visto bueno a la 1b en el S25). Si existe el repo
+  `cronicas-tres-coronas`, subir el historial (`historial.bundle` en la copia de seguridad).
 
 ## Contexto y registros
 

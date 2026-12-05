@@ -1,6 +1,6 @@
 // Personajes heroicos (entrega 1b): recetas para montar héroes y NPC con los packs CC0 de Quaternius.
 // `npm run assets:heroes` lee estas recetas y escribe public/assets/personajes/heroes/<id>.glb (una sola malla
-// con atlas de texturas). Las escalas de raza se aplican al cargar, escalando huesos (src/actors/razas.ts).
+// con atlas de texturas). Las escalas de raza se aplican al cargar, escalando huesos (src/actors/heroicos.ts).
 // Datos puros: sin three ni DOM.
 
 export type CuerpoHeroico = 'hombre' | 'mujer';
@@ -101,7 +101,7 @@ export const ESCALAS_RAZA: Readonly<Record<RazaHeroica, EscalaRaza>> = {
 };
 
 export const RECETAS_HEROICAS = {
-  // Héroes por clase (provisional hasta que Emil elija con las capturas).
+  // Héroes por clase (trajes gratuitos recoloreados, elegidos por Emil con las capturas).
   'heroe-guerrero': {
     nombre: 'Guerrero',
     cuerpo: 'hombre',

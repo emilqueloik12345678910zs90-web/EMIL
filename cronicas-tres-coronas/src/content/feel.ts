@@ -100,14 +100,6 @@ export const PROGRESION_VISIBLE = {
   avisoHabilidad: 2.5,
 } as const;
 
-/** Héroe KayKit por clase (el creador de personaje llega en la entrega 5). */
-export const HEROE_POR_CLASE = {
-  guerrero: 'caballero',
-  mago: 'maga',
-  picaro: 'picaro',
-  explorador: 'encapuchado',
-  clerigo: 'barbaro',
-} as const;
 
 /**
  * Esqueleto KayKit para cada tipo de enemigo de prueba. `arma` es un nodo de `armas-esqueleto.glb`.

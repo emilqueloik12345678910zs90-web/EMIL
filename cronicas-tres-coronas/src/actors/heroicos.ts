@@ -3,7 +3,7 @@
 // pide el animador, y el agarre de las armas en la mano.
 import * as THREE from 'three';
 import { ESCALAS_RAZA, RECETAS_HEROICAS, type IdHeroico, type EscalaRaza } from '../content/personajes-heroicos';
-import { EQUIVALENCIAS_HEROICAS } from './clips-heroicos';
+import { DURACION_KAYKIT, EQUIVALENCIAS_HEROICAS } from './clips-heroicos';
 
 export function esHeroico(id: string): id is IdHeroico {
   return Object.hasOwn(RECETAS_HEROICAS, id);
@@ -111,6 +111,7 @@ export function clipsHeroicos(
     if (!c) continue;
     const copia = c.clone();
     copia.name = kaykit;
+    reajustarDuracion(copia, DURACION_KAYKIT[kaykit]);
     out.set(kaykit, copia);
   }
   // También por su nombre propio (para `clip:` forzados y el banco).
@@ -121,6 +122,14 @@ export function clipsHeroicos(
   return out;
 }
 
+/** Escala los tiempos de un clip para que dure `objetivo` segundos (si se da). */
+export function reajustarDuracion(clip: THREE.AnimationClip, objetivo: number | undefined): void {
+  if (!objetivo || clip.duration <= 0) return;
+  const f = objetivo / clip.duration;
+  for (const t of clip.tracks) for (let i = 0; i < t.times.length; i++) t.times[i] = (t.times[i] ?? 0) * f;
+  clip.duration = objetivo;
+}
+
 /** Armas que van en la mano izquierda. */
 export function vaALaIzquierda(arma: string): boolean {
   return /Shield|Offhand|Spellbook/.test(arma);
@@ -128,7 +137,7 @@ export function vaALaIzquierda(arma: string): boolean {
 
 /**
  * Agarre: transforma el espacio de `handslot` KayKit (donde se exportaron las armas) al hueso de la mano de
- * Quaternius. Ajustado mirando el banco de actores (bancos/actores.html?heroicos=1).
+ * Quaternius. Ajustado mirando el banco heroico (bancos/heroicos.html?fila=clases&cerca=1).
  */
 export const AGARRE: Record<'r' | 'l', { posicion: [number, number, number]; rotacion: [number, number, number] }> & {
   escala: number;

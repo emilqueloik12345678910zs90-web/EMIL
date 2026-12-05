@@ -6,9 +6,13 @@
 claras, proporciones un poco heroicas, borde de luz en personajes, niebla de altura y neblina aérea para separar
 planos. Mirar (no copiar): Genshin Impact, Wuthering Waves, Where Winds Meet; en navegador, Highvale y Long Wind.
 
-**Colección base: KayKit (CC0).** Personajes, esqueleto y animaciones compartidas; edificios, mazmorras y accesorios
-de sus kits medievales. Otros packs CC0 (Quaternius, Poly Haven, AmbientCG) solo si se ajustan a la escala y paleta
-de KayKit. Todo anotado en `public/assets/LICENSES.md`.
+**Personajes: proporciones heroicas (entrega 1b).** Héroes y NPC con los packs CC0 de **Quaternius** (Universal Base
+Characters, Modular Character Outfits – Fantasy, Universal Animation Library 1 y 2): **7–8 cabezas**, 1,78–1,87 m,
+cara realista. Nada de «chibi». Los **esqueletos enemigos siguen siendo KayKit** (aviso: a su lado se ven
+caricaturescos; se cambian en otra entrega si molesta).
+
+**Escenario: KayKit (CC0)** en edificios, mazmorras y accesorios de sus kits medievales. Otros packs CC0 (Poly Haven,
+AmbientCG) solo si se ajustan a la escala y paleta. Todo anotado en `public/assets/LICENSES.md`.
 
 ## Tono
 
@@ -27,14 +31,17 @@ Ceniza. Humor seco de taberna, nunca paródico. Los NPC hablan con frases cortas
 
 ## Siluetas de razas
 
-| Raza | Escala | Rasgo que se lee a distancia |
-| --- | --- | --- |
-| Humano | 1,00 | proporción base |
-| Elfo | 1,04 | orejas largas, cuello y miembros esbeltos |
-| Enano | 0,80 | barba ancha, hombros cuadrados |
-| Orco | 1,10 | colmillos, espalda ancha, piel verde |
-| Mediano | 0,70 | cabeza grande respecto al cuerpo, pies descalzos |
-| Dracónido | 1,08 | hocico, cuernos cortos, escamas rojizas |
+Mismo cuerpo y animaciones para todas; la raza escala huesos al cargar (`ESCALAS_RAZA` en
+`src/content/personajes-heroicos.ts`) y cambia la cabeza en la tubería (`tools/heroes.ts`).
+
+| Raza | Escala total | Hombros · torso · piernas | Altura medida | Rasgo que se lee a distancia |
+| --- | --- | --- | --- | --- |
+| Humano | 1,00 | 1 · 1 · 1 | 1,84 m | proporción base |
+| Elfo | 1,03 | 0,92 · 0,97 · 1,03 | 1,86 m | orejas largas en punta, esbelto |
+| Enano | 0,86 | 1,20 · 1,18 · 0,74 | 1,59 m | barba, hombros cuadrados, piernas cortas |
+| Orco | 1,12 | 1,20 · 1,10 · 1 | 2,06 m | piel verde, mandíbula ancha, colmillos, frente baja, orejas en punta |
+| Mediano | 0,72 | 0,95 · 1 · 0,90 | — | pequeño (sin muestra todavía) |
+| Dracónido | 1,08 | 1,10 · 1,05 · 1 | 2,07 m | hocico, cuernos, cresta de púas, escamas rojizas, ojos amarillos, sin cejas |
 
 Los enemigos usan el mismo principio: el lobo, la araña, el troll y el wyvern deben distinguirse solo por la
 silueta a 30 m. Los jefes, un 30–120 % más grandes y con un color de acento propio.

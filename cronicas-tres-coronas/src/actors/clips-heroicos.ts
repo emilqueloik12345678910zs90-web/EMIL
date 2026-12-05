@@ -93,3 +93,41 @@ export const EQUIVALENCIAS_HEROICAS: Readonly<Record<string, ClipHeroico>> = {
 export function clipHeroico(nombre: string): string {
   return EQUIVALENCIAS_HEROICAS[nombre] ?? nombre;
 }
+
+/**
+ * Duración (s) a la que se reajusta cada clip de una vez: la del clip KayKit equivalente, con la que Emil aprobó la
+ * sensación del combate en el S25 (las esquivas, 0,5 s: la voltereta de Quaternius dura 1,47 s). Los bucles de
+ * locomoción no se tocan (su ritmo va con la velocidad de marcha).
+ */
+export const DURACION_KAYKIT: Readonly<Record<string, number>> = {
+  '1H_Melee_Attack_Slice_Diagonal': 1.00,
+  '1H_Melee_Attack_Slice_Horizontal': 1.07,
+  '1H_Melee_Attack_Chop': 1.07,
+  '1H_Melee_Attack_Stab': 1.60,
+  '2H_Melee_Attack_Slice': 1.10,
+  '2H_Melee_Attack_Chop': 1.63,
+  '2H_Melee_Attack_Spin': 2.40,
+  Dualwield_Melee_Attack_Slice: 1.17,
+  Dualwield_Melee_Attack_Chop: 1.27,
+  Dualwield_Melee_Attack_Stab: 1.60,
+  '1H_Ranged_Shoot': 1.07,
+  '2H_Ranged_Shoot': 1.07,
+  Spellcast_Shoot: 0.93,
+  Spellcast_Long: 2.53,
+  Spellcast_Raise: 2.10,
+  Block: 1.07,
+  Block_Hit: 1.07,
+  Dodge_Forward: 0.50,
+  Dodge_Backward: 0.50,
+  Dodge_Left: 0.50,
+  Dodge_Right: 0.50,
+  Hit_A: 0.67,
+  Hit_B: 0.87,
+  Death_A: 0.80,
+  Use_Item: 1.60,
+  Cheer: 1.67,
+  Interact: 1.30,
+  Jump_Full_Short: 1.17,
+  Skeletons_Awaken_Standing: 1.00,
+  Taunt: 1.03,
+};

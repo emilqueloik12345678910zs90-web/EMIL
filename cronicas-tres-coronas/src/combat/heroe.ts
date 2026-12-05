@@ -1,10 +1,10 @@
 // Héroe jugable: modelo KayKit + cuerpo de físicas + luchador (sim). Convierte la entrada en movimiento y
 // acciones; avisa al combate cuando se abre la ventana de un golpe. No resuelve daños: eso es de combate.ts.
 import * as THREE from 'three';
-import { COMBO, ESQUIVA_SENSACION, HEROE_POR_CLASE, MOVIMIENTO } from '../content/feel';
+import { COMBO, EQUIPO_HEROICO, ESQUIVA_SENSACION, MOVIMIENTO } from '../content/feel';
 import type { ClassId } from '../content';
 import type { EventBus } from '../core/events';
-import type { CargadorPersonajes, Direccion, EstiloArma, ModeloActor, Objetivo } from '../actors/types';
+import type { CargadorPersonajes, Direccion, EstiloArma, IdModelo, ModeloActor, Objetivo } from '../actors/types';
 import type { CuerpoPersonaje, Fisica } from '../physics/types';
 import {
   avanzarLuchador,
@@ -22,13 +22,11 @@ import type { Personaje } from '../sim/state';
 import type { Entrada } from '../ui/input';
 
 /** Equipo visible y estilo de cada héroe (nodos de arma que ya trae el modelo KayKit). */
-export const EQUIPO_HEROE: Record<ClassId, { equipo: string[]; estilo: EstiloArma; clipHabilidad: string }> = {
-  guerrero: { equipo: ['1H_Sword', 'Round_Shield', 'Knight_Helmet', 'Knight_Cape'], estilo: 'escudo', clipHabilidad: '2H_Melee_Attack_Spin' },
-  mago: { equipo: ['2H_Staff', 'Mage_Hat', 'Mage_Cape'], estilo: 'magia', clipHabilidad: 'Spellcast_Long' },
-  picaro: { equipo: ['Knife', 'Knife_Offhand', 'Rogue_Cape'], estilo: 'doble', clipHabilidad: 'Dualwield_Melee_Attack_Stab' },
-  explorador: { equipo: ['2H_Crossbow', 'Rogue_Cape'], estilo: 'ballesta', clipHabilidad: '2H_Ranged_Shoot' },
-  clerigo: { equipo: ['1H_Axe', 'Barbarian_Round_Shield', 'Barbarian_Hat', 'Barbarian_Cape'], estilo: 'escudo', clipHabilidad: 'Spellcast_Raise' },
-};
+/** Equipo del héroe por clase (entrega 1b: modelos heroicos de Quaternius, ver EQUIPO_HEROICO en feel.ts). */
+export const EQUIPO_HEROE: Record<ClassId, { modelo: IdModelo; equipo: string[]; estilo: EstiloArma; clipHabilidad: string }> =
+  Object.fromEntries(
+    Object.entries(EQUIPO_HEROICO).map(([c, e]) => [c, { modelo: e.modelo, equipo: [...e.equipo], estilo: e.estilo, clipHabilidad: e.clipHabilidad }]),
+  ) as Record<ClassId, { modelo: IdModelo; equipo: string[]; estilo: EstiloArma; clipHabilidad: string }>;
 
 export type TipoImpactoHeroe = 'ataque' | 'habilidad';
 
@@ -89,7 +87,7 @@ export function crearHeroe(d: DepsHeroe): Heroe {
 
   function crearModelo(clase: ClassId): ModeloActor {
     const e = EQUIPO_HEROE[clase];
-    const m = d.cargador.crear(HEROE_POR_CLASE[clase], { equipo: e.equipo, estilo: e.estilo, clipHabilidad: e.clipHabilidad });
+    const m = d.cargador.crear(e.modelo, { equipo: e.equipo, estilo: e.estilo, clipHabilidad: e.clipHabilidad });
     d.scene.add(m.raiz);
     return m;
   }

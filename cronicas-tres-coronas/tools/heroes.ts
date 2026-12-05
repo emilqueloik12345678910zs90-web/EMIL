@@ -317,17 +317,21 @@ const DEFORMACIONES: Partial<Record<RazaHeroica, Deformar>> = {
     // Mandíbula ancha y adelantada (por debajo de la nariz).
     const bajo = (1 - suave(0.03, 0.07, p.y)) * cara;
     const delante = suave(-0.04, 0.06, p.z);
-    p.x *= 1 + 0.3 * bajo;
-    p.z += 0.022 * bajo * delante;
-    p.y -= 0.01 * bajo * delante;
+    p.x *= 1 + 0.45 * bajo;
+    p.z += 0.03 * bajo * delante;
+    p.y -= 0.016 * bajo * delante;
     // Nariz chata y ancha.
     const nariz = suave(0.03, 0.05, p.y) * (1 - suave(0.075, 0.095, p.y)) * suave(0.1, 0.125, p.z);
-    p.x *= 1 + 0.45 * nariz;
-    p.z -= 0.012 * nariz;
+    p.x *= 1 + 0.6 * nariz;
+    p.z -= 0.016 * nariz;
     // Arco de las cejas abultado y bajo.
     const ceja = suave(0.105, 0.12, p.y) * (1 - suave(0.14, 0.16, p.y)) * suave(0.07, 0.1, p.z);
-    p.z += 0.016 * ceja;
-    p.y -= 0.01 * ceja;
+    p.z += 0.026 * ceja;
+    p.y -= 0.016 * ceja;
+    // Frente más baja e inclinada hacia atrás.
+    const frente = suave(0.14, 0.19, p.y) * suave(0.0, 0.08, p.z);
+    p.z -= 0.022 * frente;
+    p.y -= 0.012 * frente;
     // Orejas algo puntiagudas.
     const lado = Math.abs(p.x);
     const oreja = suave(0.075, 0.09, lado) * suave(0.04, 0.07, p.y) * (1 - suave(0.12, 0.15, p.y)) * (1 - suave(0.03, 0.07, p.z));
@@ -338,10 +342,23 @@ const DEFORMACIONES: Partial<Record<RazaHeroica, Deformar>> = {
     const cara = suave(-0.08, -0.03, p.y);
     // Hocico: boca y nariz hacia delante, más estrecho.
     const bajo = (1 - suave(0.075, 0.105, p.y)) * cara;
-    const delante = suave(0.03, 0.1, p.z);
-    p.z += 0.075 * bajo * delante;
-    p.x *= 1 - 0.22 * bajo * delante;
+    const delante = suave(0.02, 0.11, p.z);
+    // Más largo en el centro que en los lados: hocico redondeado, no una tabla.
+    const centro = 1 - suave(0.0, 0.06, Math.abs(p.x)) * 0.55;
+    const empuje = 0.085 * bajo * delante * centro;
+    p.z += empuje;
+    p.x *= 1 - 0.2 * bajo * delante;
     p.y += 0.01 * bajo * delante;
+    // Sin nariz ni labios humanos: se aplanan contra el hocico.
+    const nariz = suave(0.035, 0.05, p.y) * (1 - suave(0.075, 0.09, p.y)) * suave(0.11, 0.135, p.z - empuje);
+    p.z -= 0.022 * nariz;
+    p.x *= 1 - 0.3 * nariz;
+    const labios = (1 - suave(0.0, 0.035, p.y)) * suave(-0.03, 0.0, p.y) * suave(0.1, 0.12, p.z - empuje);
+    p.z -= 0.012 * labios;
+    // Arcos de las cejas marcados (sin cejas de pelo).
+    const ceja = suave(0.105, 0.12, p.y) * (1 - suave(0.14, 0.16, p.y)) * suave(0.07, 0.1, p.z);
+    p.z += 0.02 * ceja;
+    p.y -= 0.006 * ceja;
     // Cráneo algo más largo hacia atrás.
     const atras = 1 - suave(-0.07, -0.01, p.z);
     p.z -= 0.028 * atras * suave(0.08, 0.17, p.y);
@@ -406,7 +423,7 @@ function piezasDeRaza(raza: RazaHeroica): { celda: Celda; pos: THREE.Vector3[]; 
   if (raza === 'orco') {
     // Colmillos inferiores: salen del labio de abajo hacia arriba, por fuera de la boca.
     for (const s of [-1, 1]) {
-      out.push({ celda: 'colmillo', ...cono(V(0.024 * s, 0.018, 0.118), V(0.2 * s, 1, 0.3).normalize(), V(0, 0, 0.15), 0.03, 0.007) });
+      out.push({ celda: 'colmillo', ...cono(V(0.03 * s, 0.012, 0.128), V(0.25 * s, 1, 0.3).normalize(), V(0, 0, 0.2), 0.05, 0.0105) });
     }
   }
   if (raza === 'draconido') {
@@ -414,6 +431,16 @@ function piezasDeRaza(raza: RazaHeroica): { celda: Celda; pos: THREE.Vector3[]; 
       // Par grande desde la frente hacia atrás y arriba; par pequeño detrás de las sienes.
       out.push({ celda: 'cuerno', ...cono(V(0.045 * s, 0.17, 0.05), V(0.2 * s, 0.35, -1).normalize(), V(0, 0.55, 0), 0.15, 0.019, 7, 6) });
       out.push({ celda: 'cuerno', ...cono(V(0.072 * s, 0.13, -0.02), V(0.45 * s, 0.05, -1).normalize(), V(0, 0.35, 0), 0.08, 0.011) });
+      // Púas en las mejillas, hacia atrás.
+      out.push({ celda: 'cuerno', ...cono(V(0.075 * s, 0.05, 0.03), V(0.6 * s, 0.1, -1).normalize(), V(0, 0, 0), 0.045, 0.008) });
+    }
+    // Cresta: púas por la línea media, de la frente a la nuca.
+    for (let i = 0; i < 6; i++) {
+      const t = i / 5;
+      const ang = 0.35 + t * 2.1;
+      const base = V(0, 0.1 + Math.sin(ang) * 0.115, 0.0 + Math.cos(ang) * 0.1);
+      const fuera = V(0, Math.sin(ang), Math.cos(ang)).normalize();
+      out.push({ celda: 'cuerno', ...cono(base, fuera.lerp(V(0, 0.2, -1), 0.45).normalize(), V(0, 0, -0.3), 0.045 - t * 0.015, 0.009, 5, 3) });
     }
   }
   return out;
@@ -690,7 +717,7 @@ async function exportarHeroe(id: IdHeroico, receta: RecetaHeroica): Promise<Medi
   await MeshoptEncoder.ready;
   await MeshoptSimplifier.ready;
   // LOD: mismos vértices, índices simplificados (~4.000 triángulos) con meshoptimizer.
-  let indices = new Uint32Array(acc.idx);
+  let indices: Uint32Array = new Uint32Array(acc.idx);
   // Presupuesto: héroe ≤ 20.000 triángulos (las botas y brazales del pack son densos).
   if (indices.length > MAX_TRIANGULOS * 3) {
     [indices] = MeshoptSimplifier.simplify(indices, new Float32Array(acc.pos), 3, MAX_TRIANGULOS * 3, 0.01, []);

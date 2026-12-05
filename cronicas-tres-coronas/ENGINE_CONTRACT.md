@@ -139,11 +139,14 @@ El combate va antes de la cámara (la cámara sigue la posición ya actualizada 
 
 | Pieza | Contrato | Implementación |
 | --- | --- | --- |
-| Actores KayKit | `src/actors/types.ts` | `loader.ts`, `animator.ts`, `clips.ts` |
+| Actores (KayKit y heroicos) | `src/actors/types.ts` (`ModeloActor.nivelDetalle` desde la 1b) | `loader.ts`, `animator.ts`, `clips.ts`, `heroicos.ts`, `clips-heroicos.ts` |
 | Física | `src/physics/types.ts` | `world.ts` (Rapier), `character.ts` |
 | Efectos | `src/render/vfx/types.ts` | `effects.ts` (pools, 1 llamada por tipo) |
 | Sonido | `src/audio/types.ts` | `sfx.ts` (Web Audio sintetizado) |
 | Entrada | `Entrada.pulsar/consumir/pendiente` (acciones caducan a 0,35 s) | `src/ui/input.ts`, `combat-buttons.ts` |
 | Reglas | `src/sim/fighter.ts`, `src/sim/enemy-ai.ts` (puras, probadas) | `src/combat/*.ts` las aplica en 3D |
+
+Modelos heroicos (1b): el animador sigue pidiendo nombres de clip KayKit; `clips-heroicos.ts` los traduce a la
+Universal Animation Library y los reajusta a la duración KayKit (así `feel.ts` no cambia).
 
 `locomocion()` del animador corta un clip de una vez: solo se llama cuando el héroe/enemigo está libre.

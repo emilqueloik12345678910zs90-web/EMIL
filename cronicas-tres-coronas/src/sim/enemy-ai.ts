@@ -108,7 +108,7 @@ export function pensar(m: MenteEnemigo, p: Percepcion, dt: number, rng: Rng, out
     case 'muerto':
       return out;
     case 'inactivo':
-      if (p.jugadorVivo && d < ia.vision * 0.75) {
+      if (p.jugadorVivo && d < ia.despertar) {
         cambiar(m, 'despertar');
         out.evento = 'despierta';
       }

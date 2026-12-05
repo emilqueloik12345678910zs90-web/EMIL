@@ -29,6 +29,11 @@ export interface Fisica extends GameModule {
    * Devuelve la distancia al impacto o null.
    */
   rayo(origen: THREE.Vector3, direccion: THREE.Vector3, maximo: number): number | null;
+  /**
+   * Barrido de una esfera para la cámara: escenario Y follaje (copas). Devuelve la distancia recorrida por el centro
+   * hasta tocar algo, o null. Con esto la cámara no roza troncos ni se mete en las copas.
+   */
+  esfera(origen: THREE.Vector3, direccion: THREE.Vector3, maximo: number, radio: number): number | null;
   /** Altura del suelo en (x, z) según el colisionador de terreno. */
   alturaSuelo(x: number, z: number): number;
   /** Añade un colisionador estático (caja) para obstáculos del mundo. */

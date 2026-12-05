@@ -189,7 +189,7 @@ describe('IA de esqueleto', () => {
     let tPreparar = -1;
     let tImpacto = -1;
     let t = 0;
-    let dist = 8;
+    let dist = ENEMIGO_IA.despertar - 0.5;
     for (let i = 0; i < 300; i++) {
       pensar(m, percibir(dist), SIM_DT, rng, out);
       t += SIM_DT;
@@ -201,6 +201,20 @@ describe('IA de esqueleto', () => {
     expect(eventos.slice(0, 3)).toEqual(['despierta', 'preparar', 'impacto']);
     // El aviso dura lo que dice feel.ts: tiempo para esquivar en el móvil.
     expect(tImpacto - tPreparar).toBeGreaterThanOrEqual(ENEMIGO_IA.preparacion - SIM_DT);
+  });
+
+  it('dormido, no despierta ni ataca si el jugador no se acerca', () => {
+    const rng = new Rng(4);
+    const m = crearMente(0, 0, true, rng);
+    const out = decision();
+    for (let i = 0; i < 300; i++) {
+      pensar(m, percibir(ENEMIGO_IA.despertar + 3), SIM_DT, rng, out);
+      expect(out.evento).toBe('ninguno');
+    }
+    expect(m.estado).toBe('inactivo');
+    // …pero si le pegan, despierta.
+    golpear(m);
+    expect(m.estado).toBe('golpeado');
   });
 
   it('sin permiso para atacar, rodea en lugar de golpear', () => {

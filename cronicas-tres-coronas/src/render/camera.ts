@@ -34,6 +34,8 @@ const ARRASTRE_FIJADO = 0.3;
 const FOCO_HACIA_OBJETIVO = 0.3;
 const FOCO_DESPLAZAMIENTO_MAX = 2.5;
 /** Rapidez (1/s) con que la cámara se vuelve a alejar tras un choque. Acercarse es instantáneo. */
+/** Radio de la esfera de colisión de la cámara (m). */
+const RADIO_CAMARA = 0.4;
 const ALEJAR = 3.5;
 /** Distancia mínima al foco aunque haya algo pegado. */
 const DISTANCIA_MINIMA = 0.6;
@@ -132,11 +134,12 @@ export function crearCamara(seguido: Seguible, entrada: Entrada, fisica: Fisica 
       const cp = Math.cos(cam.pitch);
       dir.set(Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp);
 
-      // Colisión: rayo del foco a la posición deseada.
+      // Colisión: esfera del foco a la posición deseada (escenario y copas). La esfera ya deja su radio de hueco,
+      // así la cámara no roza troncos ni rocas ni se mete en el follaje.
       let limite = distanciaDeseada;
       if (fisica?.listo) {
-        const t = fisica.rayo(foco, dir, distanciaDeseada + CAMARA.margenColision);
-        if (t !== null) limite = Math.max(DISTANCIA_MINIMA, t - CAMARA.margenColision);
+        const t = fisica.esfera(foco, dir, distanciaDeseada, RADIO_CAMARA);
+        if (t !== null) limite = Math.max(DISTANCIA_MINIMA, t - 0.05);
       }
       if (limite < distancia || dt <= 0) distancia = limite; // acercarse: al instante
       else distancia += (limite - distancia) * (1 - Math.exp(-ALEJAR * dt)); // alejarse: suave

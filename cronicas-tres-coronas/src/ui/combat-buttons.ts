@@ -15,6 +15,8 @@ export interface OpcionesBotones {
   sfx?: Sfx;
   /** Botón de pruebas para cambiar de héroe (también se puede asignar después en `alCambiarHeroe`). */
   alCambiarHeroe?: () => void;
+  /** Muestra el botón de pruebas «Héroe» (en el juego solo con ?debug=1). Por defecto true. */
+  mostrarHeroe?: boolean;
   /** Vibración breve al tocar (si el navegador la permite). Por defecto true. */
   vibrar?: boolean;
 }
@@ -110,7 +112,7 @@ export function crearBotonesCombate(raiz: HTMLElement, entrada: Entrada, opcione
     alCambiarHeroe: opciones.alCambiarHeroe ?? null,
     init(s: Services) {
       raiz.appendChild(el);
-      raiz.appendChild(heroeBtn);
+      if (opciones.mostrarHeroe !== false) raiz.appendChild(heroeBtn);
       aislar(el);
       aislar(heroeBtn);
       for (const b of el.querySelectorAll<HTMLButtonElement>('.bc')) {

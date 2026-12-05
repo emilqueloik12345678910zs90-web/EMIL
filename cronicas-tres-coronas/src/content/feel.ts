@@ -60,6 +60,8 @@ export const IMPACTO = {
 } as const;
 
 export const ENEMIGO_IA = {
+  /** Un enemigo dormido solo despierta si el jugador se acerca a menos de esto (o si le pegan). */
+  despertar: 7,
   vision: 16,
   /** Distancia a la que deja de perseguir y vuelve a su sitio. */
   abandono: 28,

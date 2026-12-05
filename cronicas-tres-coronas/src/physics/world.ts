@@ -5,7 +5,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import type { CuerpoPersonaje, Fisica } from './types';
 import { crearControlador, crearCuerpoPersonaje, type CuerpoInterno } from './character';
-import { CONSULTA_ESCENARIO, GRUPOS_ESCENARIO } from './grupos';
+import { CONSULTA_CAMARA, CONSULTA_ESCENARIO, GRUPOS_ESCENARIO, GRUPOS_FOLLAJE } from './grupos';
 import { alturaTerreno, obstaculosTerreno, TAMANO, type ObstaculoTerreno } from '../world/test-terrain';
 
 /** Subdivisiones del heightfield: las mismas que la malla visual (160 → 1,5 m), así los pies pisan lo que se ve. */
@@ -42,6 +42,8 @@ export function crearFisica(opciones: OpcionesFisica = {}): FisicaRapier {
   let numEstaticos = 0;
   const personajes = new Set<CuerpoInterno>();
   // Temporales reutilizados (cero asignaciones por consulta).
+  const bola = new RAPIER.Ball(0.4);
+  const ROT_NULA = { x: 0, y: 0, z: 0, w: 1 };
   const rayo = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
   const tmp = new THREE.Vector3();
 
@@ -50,8 +52,8 @@ export function crearFisica(opciones: OpcionesFisica = {}): FisicaRapier {
     return mundo;
   };
 
-  const anadirEstatico = (desc: RAPIER.ColliderDesc): RAPIER.Collider => {
-    const c = necesitaMundo().createCollider(desc.setCollisionGroups(GRUPOS_ESCENARIO));
+  const anadirEstatico = (desc: RAPIER.ColliderDesc, follaje = false): RAPIER.Collider => {
+    const c = necesitaMundo().createCollider(desc.setCollisionGroups(follaje ? GRUPOS_FOLLAJE : GRUPOS_ESCENARIO));
     numEstaticos++;
     sucio = true;
     return c;
@@ -121,7 +123,7 @@ export function crearFisica(opciones: OpcionesFisica = {}): FisicaRapier {
         break;
       }
       case 'cono':
-        anadirEstatico(RAPIER.ColliderDesc.cone(o.mediaAltura, o.radio).setTranslation(o.x, o.y, o.z));
+        anadirEstatico(RAPIER.ColliderDesc.cone(o.mediaAltura, o.radio).setTranslation(o.x, o.y, o.z), o.soloCamara === true);
         break;
       case 'caja': {
         const desc = RAPIER.ColliderDesc.cuboid(o.medias[0], o.medias[1], o.medias[2]).setTranslation(o.x, o.y, o.z);
@@ -202,6 +204,17 @@ export function crearFisica(opciones: OpcionesFisica = {}): FisicaRapier {
       d.z = tmp.z;
       const hit = mundo.castRay(rayo, maximo, true, undefined, CONSULTA_ESCENARIO);
       return hit ? hit.timeOfImpact : null;
+    },
+    esfera(origen, direccion, maximo, radio) {
+      if (!mundo) return null;
+      sincronizar();
+      tmp.copy(direccion);
+      const len = tmp.length();
+      if (len < 1e-9 || maximo <= 0) return null;
+      tmp.divideScalar(len);
+      bola.radius = radio;
+      const hit = mundo.castShape(origen, ROT_NULA, tmp, bola, 0, maximo, false, undefined, CONSULTA_CAMARA);
+      return hit ? hit.time_of_impact : null;
     },
     alturaSuelo(x, z) {
       if (!terreno) return alturaTerreno(x, z);

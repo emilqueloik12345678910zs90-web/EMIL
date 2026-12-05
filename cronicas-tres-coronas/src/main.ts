@@ -69,7 +69,8 @@ async function arrancar(): Promise<void> {
   });
   const hud = crearHud(raiz);
   const barras = crearBarras(raiz, { nivelInicial: personaje.nivel });
-  const botones = crearBotonesCombate(raiz, entrada, { sfx });
+  // «Cambiar héroe» es una herramienta de pruebas: solo con ?debug=1.
+  const botones = crearBotonesCombate(raiz, entrada, { sfx, mostrarHeroe: params.debug });
   const INICIO = { x: 0, z: 6 };
   const combate = crearCombate({
     scene: render.scene,
@@ -114,7 +115,8 @@ async function arrancar(): Promise<void> {
     .register(render);
   await reg.initAll(s);
   const hayJugador = reg.estaHabilitado('combat');
-  if (hayJugador) combate.campoDePractica(0, -10);
+  // Lejos del inicio (≈ 25 m): los esqueletos duermen hasta que el jugador se acerca o les pega.
+  if (hayJugador) combate.campoDePractica(0, -20);
 
   misiones.iniciar(INTRO.misionInicial);
   const actualizarObjetivo = (): void => hud.objetivo(misiones.etapaActual(INTRO.misionInicial)?.objetivo ?? '');

@@ -139,7 +139,7 @@ export type ObstaculoTerreno =
   /** Cilindro vertical (troncos). Si `radioSuperior` difiere de `radio`, es un tronco de cono (torre). */
   | { tipo: 'cilindro'; x: number; y: number; z: number; radio: number; radioSuperior?: number; mediaAltura: number }
   /** Cono vertical (tejado de la torre). `y` es el centro. */
-  | { tipo: 'cono'; x: number; y: number; z: number; radio: number; mediaAltura: number }
+  | { tipo: 'cono'; x: number; y: number; z: number; radio: number; mediaAltura: number; soloCamara?: boolean }
   /** Caja orientada en Y. */
   | { tipo: 'caja'; x: number; y: number; z: number; medias: [number, number, number]; rotacionY: number }
   /** Roca: dodecaedro de radio 1 con escala y giro (cuaternión x, y, z, w), como la InstancedMesh de piedras. */
@@ -160,12 +160,14 @@ export function obstaculosTerreno(): ObstaculoTerreno[] {
       if (Math.hypot(x, z) > 14 && Math.abs(x) > 4 && Math.abs(z) > 4) return [x, z];
     }
   };
-  // Árboles: tronco CylinderGeometry(0.25, 0.35, 2) escalado por e, centrado a y + e. Las copas no chocan.
+  // Árboles: tronco CylinderGeometry(0.25, 0.35, 2) escalado por e, centrado a y + e. Copa ConeGeometry(1.6, 4)
+  // escalada por e a y + 3.8e: solo la ve la cámara (los personajes pasan por debajo).
   for (let i = 0; i < 220; i++) {
     const [x, z] = lugarLibre();
     const e = 0.8 + azar() * 0.7;
     azar(); // giro del árbol (no afecta al cilindro)
     lista.push({ tipo: 'cilindro', x, y: alturaTerreno(x, z) + e, z, radio: 0.32 * e, mediaAltura: e });
+    lista.push({ tipo: 'cono', x, y: alturaTerreno(x, z) + 3.8 * e, z, radio: 1.6 * e, mediaAltura: 2 * e, soloCamara: true });
   }
   const q = new THREE.Quaternion();
   const eu = new THREE.Euler();

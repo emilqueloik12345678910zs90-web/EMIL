@@ -53,6 +53,9 @@ async function probarVista(browser: Browser, v: (typeof VISTAS)[number], errores
   });
   page.on('pageerror', (e) => errores.push(`[${v.nombre}] excepción: ${e.message}`));
   page.on('requestfailed', (r) => errores.push(`[${v.nombre}] petición fallida: ${r.url()}`));
+  page.on('response', (r) => {
+    if (r.status() >= 400) errores.push(`[${v.nombre}] HTTP ${r.status()}: ${r.url()}`);
+  });
 
   const t0 = Date.now();
   await page.goto(URL_BASE + (URL_BASE.includes('?') ? '&' : '?') + 'seed=1', { waitUntil: 'load' });

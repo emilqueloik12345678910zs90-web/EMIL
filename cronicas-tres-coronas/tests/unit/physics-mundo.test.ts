@@ -35,7 +35,8 @@ describe('físicas: escenario', () => {
   it('está listo y tiene terreno, troncos, rocas y torre', () => {
     expect(fisica.listo).toBe(true);
     // heightfield + 4 muros + 220 troncos + 70 rocas + torre + tejado
-    expect(fisica.numEstaticos).toBe(1 + 4 + 220 + 70 + 2);
+    // terreno + 4 muros + 220 troncos + 220 copas (solo cámara) + 70 rocas + torre y tejado
+    expect(fisica.numEstaticos).toBe(1 + 4 + 220 + 220 + 70 + 2);
   });
 
   it('el heightfield coincide con alturaTerreno (rayos verticales en 20 puntos)', () => {
@@ -212,5 +213,26 @@ describe('físicas: personaje', () => {
     console.log(`[físicas] paso con 10 personajes: ${ms.toFixed(3)} ms`);
     expect(ms).toBeLessThan(5);
     for (const c of cuerpos) fisica.quitarPersonaje(c);
+  });
+});
+
+describe('cámara: esfera contra escenario y copas', () => {
+  it('la esfera de cámara choca con una copa que el personaje atraviesa', async () => {
+    const { crearFisica, cargarRapier } = await import('../../src/physics/world');
+    const { obstaculosTerreno } = await import('../../src/world/test-terrain');
+    const THREE = await import('three');
+    await cargarRapier();
+    const f = crearFisica();
+    await f.init({} as never);
+    const copa = obstaculosTerreno().find((o) => o.tipo === 'cono' && o.soloCamara);
+    if (!copa || copa.tipo !== 'cono') throw new Error('sin copas');
+    // Desde 6 m al lado de la copa, a su altura, hacia ella: la esfera choca antes de llegar al eje.
+    const origen = new THREE.Vector3(copa.x + 6, copa.y, copa.z);
+    const t = f.esfera(origen, new THREE.Vector3(-1, 0, 0), 8, 0.4);
+    expect(t).not.toBeNull();
+    expect(t!).toBeLessThan(6);
+    // El rayo del escenario (el que usan los personajes) no la ve.
+    const r = f.rayo(origen, new THREE.Vector3(-1, 0, 0), 5.5);
+    expect(r === null || r > 5.5 - 1e-3).toBe(true);
   });
 });

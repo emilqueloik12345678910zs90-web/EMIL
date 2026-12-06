@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Banco · pueblos, caminos y lugares</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font: 13px system-ui, sans-serif; color: #eee; }
+      canvas { display: block; width: 100%; height: 100%; }
+      #info { position: fixed; left: 6px; bottom: 6px; white-space: pre; font: 11px ui-monospace, monospace; opacity: 0.85;
+        background: rgba(27, 23, 18, 0.6); padding: 2px 4px; border-radius: 3px; pointer-events: none; }
+      body.captura #info { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="info">Cargando…</div>
+    <script type="module" src="./pueblos.ts"></script>
+  </body>
+</html>

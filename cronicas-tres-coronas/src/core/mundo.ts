@@ -2,7 +2,6 @@
 // clima solo se hablan a través de estos tipos y de los eventos del bus (core/events.ts).
 //
 // Convenciones: 1 unidad = 1 m; norte = −Z, este = +X; coordenadas del juego = prototipo × 4 (docs/ciudades/00_MAPA.md).
-import type * as THREE from 'three';
 import type { GameModule } from './modules';
 
 /** Lado de una celda de streaming (m). */
@@ -68,7 +67,7 @@ export interface ProveedorCelda {
 export interface MundoAbierto extends GameModule {
   readonly consulta: ConsultaMundo;
   /** Punto que sigue el streaming (el jugador). Se copia cada paso desde main. */
-  readonly foco: THREE.Vector3;
+  readonly foco: { x: number; y: number; z: number };
   /** Registra un proveedor; recibe también las celdas ya cargadas. */
   registrar(p: ProveedorCelda): void;
   /** Celdas cargadas y su nivel. */

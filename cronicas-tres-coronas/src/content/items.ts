@@ -10,6 +10,17 @@ export const OBJETOS_MISION: ObjetoMision[] = [
   { id: 'martillo', nombre: 'Martillo del clan Barbapétrea' },
   { id: 'reliquia', nombre: 'Reliquia de Santa Lumen' },
   { id: 'carta_fennick', nombre: 'Carta de Fennick' },
+  // Entrega 2: Gremio de Aventureros (07_GREMIO_DE_AVENTUREROS.md) y conversaciones (docs/lore/npc/).
+  { id: 'placa_cobre', nombre: 'Placa de cobre de la Brújula' },
+  { id: 'gran_mapa', nombre: 'Gran Mapa de Orrin' },
+  { id: 'botas_explorador', nombre: 'Botas de explorador' },
+  { id: 'hacha_pequena', nombre: '«Pequeña», el hacha de Gruk' },
+  { id: 'brujula_viva', nombre: 'Brújula Viva' },
+  { id: 'espada_capitan', nombre: 'Espada del Capitán' },
+  { id: 'cronica_paso_rojo', nombre: 'Crónica de la Batalla del Paso Rojo' },
+  { id: 'flor_iliana', nombre: 'Flor iliana' },
+  { id: 'carta_torvald', nombre: 'Carta de Torvald para Durgan' },
+  { id: 'hierro_boveda', nombre: 'Hierro de la Bóveda Enana' },
 ];
 
 /** Nombres de arma por familia y nivel (0–5). */

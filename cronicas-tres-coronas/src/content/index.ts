@@ -15,6 +15,12 @@ export { MISIONES } from './quests';
 export { PLANTILLAS_RADIANTES, RECOMPENSA_RADIANTE } from './radiant';
 export { OBJETOS_MISION, ARMAS, DANO_ARMA, ARMADURAS } from './items';
 export { HABILIDADES, CURVA_HABILIDAD, HABILIDADES_DE_CLASE, CURVA_NIVEL } from './skills';
+// Entrega 2: contenido nuevo validado que el juego aún no usa (no entra en POR_ID hasta que se active).
+export { GREMIO_AVENTUREROS, MISIONES_GREMIO } from './gremio';
+export { MAZMORRAS_NUEVAS } from './mazmorras-nuevas';
+export { NPCS_NUEVOS } from './npcs-nuevos';
+export { AFINIDAD, CHARLAS, CONSEJOS_TOBIAS } from './charlas';
+export { BANDERAS } from './banderas';
 
 import { ATRIBUTOS } from './attributes';
 import { RAZAS } from './races';

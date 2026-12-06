@@ -15,7 +15,7 @@ en las raíces del Árbol de la Luna; ni siquiera Thalior sabe exactamente dónd
    martes pasado.»
 2. **«¿Cómo está Sylvaren?»** → «El bosque está inquieto. Las arañas cantan más fuerte y los árboles viejos sueñan con
    fuego. Los elfos esperamos. Esperar es lo que mejor sabemos hacer, y lo que peor nos sale.»
-3. **«¿Os arrepentís del Tratado?»** · *Requiere:* reputación con Sylvaren ≥ 20 o bandera `cronica_paso_rojo` → «Cada
+3. **«¿Os arrepentís del Tratado?»** · *Requiere:* reputación con Sylvaren ≥ 20 o el objeto `cronica_paso_rojo` → «Cada
    día. Grakh arrancó la segunda escama y le dimos las gracias con un portazo. Si hay forma de reparar eso antes de que
    el dragón despierte, Sylvaren la apoyará.» *Efecto:* bandera `aelithra_apoya_orcos`, que cuenta para el final «La
    Corona de los Cuatro».

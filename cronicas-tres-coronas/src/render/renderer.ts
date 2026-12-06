@@ -9,6 +9,11 @@ export interface Render extends GameModule {
   /** Lo asigna main.ts tras crear la cámara. */
   camara: THREE.PerspectiveCamera | null;
   fps: number;
+  /**
+   * Si se asigna (posprocesado, `src/render/post.ts`), dibuja el fotograma en lugar de `renderer.render`. Debe
+   * dibujar `scene` con `camara`; recibe dt en segundos.
+   */
+  dibujar: ((dt: number) => void) | null;
 }
 
 export function crearRender(canvas: HTMLCanvasElement, quality: QualityManager): Render {
@@ -22,7 +27,8 @@ export function crearRender(canvas: HTMLCanvasElement, quality: QualityManager):
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // PCFSoftShadowMap ya no existe en three r187 (avisaba en consola y usaba PCF igualmente).
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   let fpsAcc = 0;
   let fpsN = 0;
@@ -46,6 +52,7 @@ export function crearRender(canvas: HTMLCanvasElement, quality: QualityManager):
     scene,
     camara: null,
     fps: 0,
+    dibujar: null,
     init(serv) {
       s = serv;
       ajustarTamano();
@@ -66,7 +73,9 @@ export function crearRender(canvas: HTMLCanvasElement, quality: QualityManager):
         }
         if (quality.muestra(dt)) ajustarTamano();
       }
-      if (r.camara) renderer.render(scene, r.camara);
+      if (!r.camara) return;
+      if (r.dibujar) r.dibujar(dt);
+      else renderer.render(scene, r.camara);
     },
     dispose() {
       window.removeEventListener('resize', ajustarTamano);

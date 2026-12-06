@@ -11,7 +11,7 @@ hay que añadirlos al contenido.
 | `grieta` | Grieta del Puente | (−170, 60) | 1 | Bajo el Puente de Piedra | Cueva de contrabandistas y ratas | Madre de las Ratas (nuevo) |
 | `catacumbas` | Catacumbas de Castelvar | Bajo la ciudad (trampilla del Grifo Dorado y alcantarilla de la Puerta Oeste) | 2 | Castelvar | Cloacas viejas y criptas de reyes | Cultista Infiltrado Serlo (nuevo) |
 | `bodegas` | Bodegas Quemadas | (700, 150) | 2 | Ruinas de los Años de Fuego | Aldea quemada y bodegas de vino | El Alcalde Ceniciento (nuevo) |
-| `torre` | Torre Hundida | (−420, 200) | 3 | Pantano del Albo | Primer laboratorio de Vharek | El Aprendiz Eterno (nuevo) |
+| `torre_hundida` | Torre Hundida | (−420, 200) | 3 | Pantano del Albo | Primer laboratorio de Vharek | El Aprendiz Eterno (nuevo) |
 | `raices` | Las Raíces Huecas | (−700, 120) | 3 | Árbol Partido | Raíces gigantes, hongos que brillan | Dríade Marchita (nuevo) |
 | `templo_lago` | Templo Sumergido | (−470, 820), por la isla del lago | 3 | Lago Espejo | Templo élfico ahogado | Guardián de Lodo (nuevo) |
 | `fuerte` | Fuerte del Paso Helado | (−150, −560) | 3 | Frontera norte | Fortaleza en ruinas de la guerra del 112 DS | Capitán sin Bandera (nuevo) |
@@ -49,7 +49,7 @@ En total hay **17 entradas en el mapa** (6 canon y 11 nuevas) más las Catacumba
 - **Jefe:** **El Alcalde Ceniciento**, un eco que repite el último consejo antes del fuego.
 - **Historia:** el acta del consejo: la aldea se negó a pagar tributo al dragón.
 
-### Torre Hundida (`torre`) · nivel 3
+### Torre Hundida (`torre_hundida`) · nivel 3
 - Una torre de mago medio hundida en el pantano: fue el **primer laboratorio de Vharek** antes de su expulsión.
 - **Salas:** planta inundada → biblioteca → laboratorio → cámara de experimentos → cúpula.
 - **Enemigos:** Constructo de piedra (nuevo), Fuego fatuo (nuevo, volador), Cultista.

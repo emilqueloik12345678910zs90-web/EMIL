@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Banco · clima</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1f27; font: 12px system-ui, sans-serif; color: #eee; }
+      canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+      #panel { position: fixed; left: 6px; top: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+      #panel button { background: rgba(44, 52, 66, 0.8); color: #eee; border: 1px solid #556; border-radius: 4px; padding: 3px 6px; font: inherit; }
+      #panel button.activo { background: #8a6d2b; }
+      #info { position: fixed; left: 6px; bottom: 6px; white-space: pre; font: 11px ui-monospace, monospace; background: rgba(0,0,0,0.45); padding: 3px 5px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="lienzo"></canvas>
+    <div id="panel"></div>
+    <div id="info">Cargando…</div>
+    <script type="module" src="./clima.ts"></script>
+  </body>
+</html>

@@ -14,7 +14,7 @@ describe('contenido portado del prototipo', () => {
     expect(C.FACCIONES).toHaveLength(8);
     expect(C.REINOS.map((r) => r.id)).toEqual(['castelvar', 'norhelm', 'sylvaren', 'grakhar']);
     expect(C.ASENTAMIENTOS).toHaveLength(8);
-    expect(C.CAMINOS).toHaveLength(9);
+    expect(C.CAMINOS).toHaveLength(10); // 9 del prototipo + Atajo del Robledal (entrega 2)
     expect(C.NPCS).toHaveLength(30);
     expect(C.NPCS.filter((n) => n.ruta)).toHaveLength(2);
     expect(C.RUMORES).toHaveLength(13);
@@ -24,11 +24,11 @@ describe('contenido portado del prototipo', () => {
     expect(C.MISIONES.filter((m) => m.tipo === 'faccion')).toHaveLength(7);
     expect(C.MISIONES.filter((m) => m.tipo === 'personal')).toHaveLength(6);
     expect(C.PLANTILLAS_RADIANTES).toHaveLength(4);
-    expect(C.ENEMIGOS).toHaveLength(27);
-    expect(C.ENEMIGOS.filter((e) => e.jefe)).toHaveLength(10);
+    expect(C.ENEMIGOS).toHaveLength(50); // 27 del prototipo + 23 nuevos (entrega 2)
+    expect(C.ENEMIGOS.filter((e) => e.jefe)).toHaveLength(22);
     expect(C.CAMPAMENTOS).toHaveLength(4);
     expect(C.MAZMORRAS).toHaveLength(6);
-    expect(C.OBJETOS_MISION).toHaveLength(8);
+    expect(C.OBJETOS_MISION).toHaveLength(18); // 8 del prototipo + 10 nuevos (entrega 2)
     expect(C.ARMADURAS).toHaveLength(6);
     for (const lista of Object.values(C.ARMAS)) expect(lista).toHaveLength(6);
   });

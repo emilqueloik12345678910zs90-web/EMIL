@@ -170,4 +170,6 @@ export const CAMINOS: Camino[] = [
   { desde: 'vadoclaro', hasta: 'hojaverde' },
   { desde: 'castelvar', hasta: 'grakhar' },
   { desde: 'escarcha', hasta: 'lunargenta' },
+  // Entrega 2 (00_MAPA.md, aprobado por Emil): pasa por la Torre Vigía Rota.
+  { desde: 'robledo', hasta: 'grakhar', nombre: 'Atajo del Robledal' },
 ];

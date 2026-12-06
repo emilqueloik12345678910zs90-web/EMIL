@@ -490,4 +490,6 @@ export const OFICIOS: Record<RoleId, string> = {
   cazador: 'Cazador',
   viajero: 'Viajero',
   alcalde: 'Alcaldesa',
+  aventurero: 'Aventurero',
+  escriba: 'Registrador',
 };

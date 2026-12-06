@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Banco · mapa del mundo (datos)</title>
+    <style>
+      html, body { margin: 0; background: #181511; color: #f1e6cf; font: 13px system-ui, sans-serif; }
+      #botones { position: fixed; left: 8px; top: 8px; display: flex; gap: 6px; z-index: 2; }
+      #botones button { padding: 6px 10px; border-radius: 8px; border: 1px solid #d6b25e; background: #2a241c; color: #f1e6cf; }
+      #botones button.activo { background: #8f6f2e; }
+      #info { position: fixed; right: 8px; top: 8px; background: rgba(0,0,0,.5); padding: 6px 8px; border-radius: 6px; white-space: pre; font: 12px ui-monospace, monospace; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="botones">
+      <button data-vista="mundo">Mundo</button>
+      <button data-vista="castelvar">Castelvar</button>
+      <button data-vista="robledo">Robledo</button>
+      <button data-vista="vadoclaro">Vadoclaro</button>
+      <button data-vista="norhelm">Norhelm</button>
+      <button data-vista="lunargenta">Lunargenta</button>
+      <button data-vista="grakhar">Grakhar</button>
+      <button data-vista="escarcha">Escarcha</button>
+      <button data-vista="hojaverde">Hojaverde</button>
+    </div>
+    <div id="info"></div>
+    <canvas id="lienzo"></canvas>
+    <script type="module" src="./mapa.ts"></script>
+  </body>
+</html>

@@ -18,6 +18,12 @@ console.log(
     `${C.MAZMORRAS.length} mazmorras · ${C.OBJETOS_MISION.length} objetos de misión · ${C.HABILIDADES.length} habilidades`,
 );
 
+console.log(
+  `  Entrega 2 (validado, aún sin usar): gremio «${C.GREMIO_AVENTUREROS.apodo}» con ${C.GREMIO_AVENTUREROS.rangos.length} rangos · ` +
+    `${C.MISIONES_GREMIO.length} misiones del gremio · ${C.NPCS_NUEVOS.length} NPC · ${C.MAZMORRAS_NUEVAS.length} mazmorras · ` +
+    `${C.CHARLAS.length} conversaciones · ${C.BANDERAS.length} banderas nuevas`,
+);
+
 for (const a of avisos) console.log(`AVISO  ${a}`);
 for (const e of errores) console.log(`ERROR  ${e}`);
 console.log(`\n${errores.length} errores, ${avisos.length} avisos.`);

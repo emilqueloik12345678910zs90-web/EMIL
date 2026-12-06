@@ -144,6 +144,8 @@ const ID_ESPECIE: Record<string, number> = Object.fromEntries(Object.keys(NATURA
 /** ¿Se puede poner algo en (x, z)? Caminos, explanadas de pueblos/lugares, agua y plantas de edificios. */
 export function sitioLibre(x: number, z: number, margen: number): boolean {
   if (!esZonaLibre(x, z, margen)) return false;
+  // Las calles de los pueblos (fuera de las explanadas) y las plazas no las cubre esZonaLibre.
+  if (firme(x, z).exceso <= Math.min(margen, 3)) return false;
   return !enPlanta(x, z, margen);
 }
 
@@ -198,9 +200,19 @@ export function colocarCapa(d: DatosCelda, capa: CapaVeg, semilla: number, out: 
       const vars = variantesDe(elegida);
       const variante = vars[Math.floor(hash3(gi, gj, sc + 40, semilla) * vars.length)]!;
       const grande = esGrande(elegida);
-      const escala = grande ? 0.78 + 0.5 * hash3(gi, gj, sc + 50, semilla) : 0.7 + 0.65 * hash3(gi, gj, sc + 50, semilla);
+      const escala = grande
+        ? 0.78 + 0.5 * hash3(gi, gj, sc + 50, semilla)
+        : 0.7 + 0.65 * hash3(gi, gj, sc + 50, semilla);
       const hundir = grande ? 0.12 : elegida.startsWith('roca') ? 0.25 * escala : 0.02;
-      out.push({ especie: elegida, variante, x, y: alturaEnRejilla(d, x, z) - hundir, z, rot: hash3(gi, gj, sc + 60, semilla) * Math.PI * 2, escala });
+      out.push({
+        especie: elegida,
+        variante,
+        x,
+        y: alturaEnRejilla(d, x, z) - hundir,
+        z,
+        rot: hash3(gi, gj, sc + 60, semilla) * Math.PI * 2,
+        escala,
+      });
     }
 }
 
@@ -208,7 +220,11 @@ export function colocarCapa(d: DatosCelda, capa: CapaVeg, semilla: number, out: 
  * Vegetación de una celda. `grandes`: árboles y rocas grandes (todas las celdas). `pequenas`: arbustos, rocas, plantas
  * y flores (solo celdas con detalle). Incluye los árboles puestos a mano en los datos del mundo si `conElementos`.
  */
-export function colocarVegetacion(d: DatosCelda, semilla: number, que: { grandes: boolean; pequenas: boolean; conElementos: boolean }): Instancia[] {
+export function colocarVegetacion(
+  d: DatosCelda,
+  semilla: number,
+  que: { grandes: boolean; pequenas: boolean; conElementos: boolean },
+): Instancia[] {
   const out: Instancia[] = [];
   if (que.grandes) {
     colocarCapa(d, 'arboles', semilla, out);
@@ -227,7 +243,15 @@ export function colocarVegetacion(d: DatosCelda, semilla: number, que: { grandes
       if (!que.pequenas && !esGrande(el.id)) continue;
       const vars = variantesDe(el.id);
       const variante = vars[Math.floor(hash3(Math.round(el.x), Math.round(el.z), 99, semilla) * vars.length)]!;
-      out.push({ especie: el.id, variante, x: el.x, y: alturaEnRejilla(d, el.x, el.z) - 0.1, z: el.z, rot: el.rot, escala: el.escala });
+      out.push({
+        especie: el.id,
+        variante,
+        x: el.x,
+        y: alturaEnRejilla(d, el.x, el.z) - 0.1,
+        z: el.z,
+        rot: el.rot,
+        escala: el.escala,
+      });
     }
   }
   return out;

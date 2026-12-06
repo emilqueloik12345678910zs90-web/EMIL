@@ -70,8 +70,12 @@ function crearRuido(): THREE.DataTexture {
     for (let x = 0; x < n; x++) {
       const u = x / n;
       const v = y / n;
-      const r = 0.6 * periodo(u * 8, v * 8, 8, 3) + 0.3 * periodo(u * 16, v * 16, 16, 5) + 0.1 * periodo(u * 32, v * 32, 32, 7);
-      const g = 0.55 * periodo(u * 4, v * 4, 4, 11) + 0.3 * periodo(u * 12, v * 12, 12, 13) + 0.15 * periodo(u * 24, v * 24, 24, 17);
+      const r =
+        0.6 * periodo(u * 8, v * 8, 8, 3) + 0.3 * periodo(u * 16, v * 16, 16, 5) + 0.1 * periodo(u * 32, v * 32, 32, 7);
+      const g =
+        0.55 * periodo(u * 4, v * 4, 4, 11) +
+        0.3 * periodo(u * 12, v * 12, 12, 13) +
+        0.15 * periodo(u * 24, v * 24, 24, 17);
       const k = (y * n + x) * 4;
       d[k] = Math.round(r * 255);
       d[k + 1] = Math.round(g * 255);
@@ -124,7 +128,9 @@ export async function cargarTexturasSuelo(base: string | null): Promise<Texturas
   const reales: boolean[] = [];
   const imagenes = await Promise.all(
     SUELOS.map(async (s) =>
-      base ? Promise.all([leerImagen(`${base}suelo/${s}_color.webp`), leerImagen(`${base}suelo/${s}_normal.webp`)]) : [null, null],
+      base
+        ? Promise.all([leerImagen(`${base}suelo/${s}_color.webp`), leerImagen(`${base}suelo/${s}_normal.webp`)])
+        : [null, null],
     ),
   );
   SUELOS.forEach((s, k) => {
@@ -329,7 +335,11 @@ export function crearMaterialCelda(
   z0: number,
   m: number,
 ): THREE.MeshStandardMaterial {
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.93, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.93,
+    metalness: 0,
+  });
   const uniformes = {
     uColores: { value: tex.colores },
     uNormales: { value: tex.normales },
@@ -397,7 +407,10 @@ export function crearMaterialLejano(o: OpcionesLejano): THREE.MeshStandardMateri
     Object.assign(sh.uniforms, uniformes);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vMundo;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
     sh.fragmentShader = sh.fragmentShader
       .replace(
         '#include <common>',
@@ -414,8 +427,10 @@ export function crearMaterialLejano(o: OpcionesLejano): THREE.MeshStandardMateri
 		if (uHueco.z > 0.0 && distance(vMundo.xz, uHueco.xy) < uHueco.z) discard;
 	}`,
       );
-    if (o.nieblaAltura !== false) sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', nieblaPorAltura());
+    if (o.nieblaAltura !== false)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', nieblaPorAltura());
   };
-  mat.customProgramCacheKey = () => `terreno-lejano-v2${o.emissiveMap ? '-e' : ''}${o.nieblaAltura === false ? '-p' : ''}`;
+  mat.customProgramCacheKey = () =>
+    `terreno-lejano-v2${o.emissiveMap ? '-e' : ''}${o.nieblaAltura === false ? '-p' : ''}`;
   return mat;
 }

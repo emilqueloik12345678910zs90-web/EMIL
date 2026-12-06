@@ -122,7 +122,7 @@ export function crearVegetacion(): Vegetacion {
   const ARRIBA = new THREE.Vector3(0, 1, 0);
 
   const crecer = (b: THREE.BatchedMesh): void => {
-    if (b.instanceCount >= b.maxInstanceCount) b.setInstanceCount(Math.ceil(b.maxInstanceCount * 1.6) + 64);
+    if (b.instanceCount >= b.maxInstanceCount) b.setInstanceCount(Math.ceil(b.maxInstanceCount * 2));
   };
 
   const fijarNivel = (r: Registro, nivel: number): void => {
@@ -188,7 +188,13 @@ export function crearVegetacion(): Vegetacion {
               for (const m of mallasDe(raiz.getObjectByName(nombre))) {
                 const mat = m.material as THREE.Material;
                 let e = porMaterial.get(mat);
-                if (!e) porMaterial.set(mat, (e = { geos: Array.from({ length: nVar }, () => [null, null]) }));
+                if (!e)
+                  porMaterial.set(
+                    mat,
+                    (e = {
+                      geos: Array.from({ length: nVar }, () => [null, null]),
+                    }),
+                  );
                 e.geos[v]![nivel] = geometriaPlana(m, raiz);
               }
             }
@@ -203,7 +209,7 @@ export function crearVegetacion(): Vegetacion {
                   vert += (g.getAttribute('position') as THREE.BufferAttribute).count;
                   ind += g.getIndex()!.count;
                 }
-            const malla = new THREE.BatchedMesh(pequena ? 512 : 256, vert, ind, mat);
+            const malla = new THREE.BatchedMesh(pequena ? 4096 : 1024, vert, ind, mat);
             malla.name = `veg:${id}:${mat.name}`;
             malla.frustumCulled = false;
             malla.perObjectFrustumCulled = true;
@@ -220,7 +226,12 @@ export function crearVegetacion(): Vegetacion {
           const nodoImp = mallasDe(raiz.getObjectByName('impostor'))[0];
           if (nodoImp) {
             const g = geometriaPlana(nodoImp, raiz);
-            const malla = new THREE.BatchedMesh(512, (g.getAttribute('position') as THREE.BufferAttribute).count, g.getIndex()!.count, nodoImp.material as THREE.Material);
+            const malla = new THREE.BatchedMesh(
+              2048,
+              (g.getAttribute('position') as THREE.BufferAttribute).count,
+              g.getIndex()!.count,
+              nodoImp.material as THREE.Material,
+            );
             malla.name = `veg:${id}:impostor`;
             malla.frustumCulled = false;
             malla.perObjectFrustumCulled = true;

@@ -29,7 +29,11 @@ const clock = new GameClock(bus, { horaInicial: num('hora', 10) });
 clock.pausado = true;
 const s: Services = { bus, clock, rng: new Rng(1) };
 
-const renderer = new THREE.WebGLRenderer({ antialias: quality.ajustes.antialias, powerPreference: 'high-performance', stencil: false });
+const renderer = new THREE.WebGLRenderer({
+  antialias: quality.ajustes.antialias,
+  powerPreference: 'high-performance',
+  stencil: false,
+});
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = quality.ajustes.sombras;
@@ -43,16 +47,34 @@ const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.3, 4200);
 const cielo = crearCielo(escena, quality, () => camara);
 cielo.horaFija = num('hora', 10);
-const post = crearPost(renderer, quality, { bloom: bloomDeUrl(location.search) });
+const post = crearPost(renderer, quality, {
+  bloom: bloomDeUrl(location.search),
+});
 
 // Puntos de teletransporte (posición, punto al que mirar).
 const P = (x: number, z: number): { x: number; z: number } => ({ x, z });
-const TP: Record<string, { pos: { x: number; z: number }; mira: { x: number; z: number }; alto?: number }> = {
-  robledo: { pos: P(PUEBLO_POR_ID.robledo!.x, PUEBLO_POR_ID.robledo!.z - 24), mira: P(560, 700) },
-  castelvar: { pos: P(PUEBLO_POR_ID.castelvar!.x, PUEBLO_POR_ID.castelvar!.z + 14), mira: P(0, 0) },
+const TP: Record<
+  string,
+  {
+    pos: { x: number; z: number };
+    mira: { x: number; z: number };
+    alto?: number;
+  }
+> = {
+  robledo: {
+    pos: P(PUEBLO_POR_ID.robledo!.x, PUEBLO_POR_ID.robledo!.z - 24),
+    mira: P(560, 700),
+  },
+  castelvar: {
+    pos: P(PUEBLO_POR_ID.castelvar!.x, PUEBLO_POR_ID.castelvar!.z + 14),
+    mira: P(0, 0),
+  },
   lago: { pos: P(LAGO.x + 170, LAGO.z - 40), mira: P(LAGO.x, LAGO.z) },
   pico: { pos: P(1050, -150), mira: P(1450, -450) },
-  norhelm: { pos: P(PUEBLO_POR_ID.norhelm!.x + 40, PUEBLO_POR_ID.norhelm!.z + 160), mira: P(PUEBLO_POR_ID.norhelm!.x, PUEBLO_POR_ID.norhelm!.z) },
+  norhelm: {
+    pos: P(PUEBLO_POR_ID.norhelm!.x + 40, PUEBLO_POR_ID.norhelm!.z + 160),
+    mira: P(PUEBLO_POR_ID.norhelm!.x, PUEBLO_POR_ID.norhelm!.z),
+  },
   sylvaren: { pos: P(-880, 260), mira: P(-1000, 150) },
   marca: { pos: P(980, 120), mira: P(1450, -450) },
 };
@@ -60,8 +82,21 @@ const TP: Record<string, { pos: { x: number; z: number }; mira: { x: number; z: 
 const tp = TP[q.get('tp') ?? ''];
 const inicio = tp?.pos ?? P(num('x', 516), num('z', 636));
 let mundo: ReturnType<typeof crearMundoAbierto> | null = null;
-const fisica = crearFisica({ terrenoDePrueba: false, altura: (x, z) => mundo?.consulta.altura(x, z) ?? 0 });
-mundo = crearMundoAbierto({ escena, fisica, bus, calidad: quality, semilla: params.seed ?? 1, camara: () => camara, cielo, inicio });
+const fisica = crearFisica({
+  terrenoDePrueba: false,
+  altura: (x, z) => mundo?.consulta.altura(x, z) ?? 0,
+});
+mundo = crearMundoAbierto({
+  escena,
+  fisica,
+  bus,
+  calidad: quality,
+  semilla: params.seed ?? 1,
+  camara: () => camara,
+  cielo,
+  arbolesDeElementos: true, // en el banco no hay pueblos
+  inicio,
+});
 
 // ---- Cámara libre ----
 let yaw = THREE.MathUtils.degToRad(num('yaw', 0));
@@ -96,7 +131,8 @@ const suelo = (x: number, z: number): number => {
 };
 
 function colocarCamara(): void {
-  pos.y = (vuela ? Math.max(suelo(pos.x, pos.z), mundo!.consulta.agua(pos.x, pos.z) ?? -1e9) : suelo(pos.x, pos.z)) + alto;
+  pos.y =
+    (vuela ? Math.max(suelo(pos.x, pos.z), mundo!.consulta.agua(pos.x, pos.z) ?? -1e9) : suelo(pos.x, pos.z)) + alto;
   camara.position.copy(pos);
   camara.rotation.set(pitch, yaw, 0, 'YXZ');
   camara.updateMatrixWorld();
@@ -129,8 +165,10 @@ let ultimo = performance.now();
 let ultimoInfo = 0;
 function paso(dt: number): void {
   const v = (teclas.has('shift') ? 40 : vuela ? 25 : 6) * dt;
-  const adelante = (teclas.has('w') || teclas.has('arrowup') ? 1 : 0) - (teclas.has('s') || teclas.has('arrowdown') ? 1 : 0);
-  const lado = (teclas.has('d') || teclas.has('arrowright') ? 1 : 0) - (teclas.has('a') || teclas.has('arrowleft') ? 1 : 0);
+  const adelante =
+    (teclas.has('w') || teclas.has('arrowup') ? 1 : 0) - (teclas.has('s') || teclas.has('arrowdown') ? 1 : 0);
+  const lado =
+    (teclas.has('d') || teclas.has('arrowright') ? 1 : 0) - (teclas.has('a') || teclas.has('arrowleft') ? 1 : 0);
   pos.x += (-Math.sin(yaw) * adelante + Math.cos(yaw) * lado) * v;
   pos.z += (-Math.cos(yaw) * adelante - Math.sin(yaw) * lado) * v;
   if (vuela) alto = Math.max(1.5, alto + ((teclas.has('e') ? 1 : 0) - (teclas.has('q') ? 1 : 0)) * v);
@@ -166,6 +204,7 @@ interface ResultadoRecorrido {
   huecos: number;
   celdasCargadas: number;
   celdasLiberadas: number;
+  pasos: Record<string, number>;
 }
 
 async function recorrido(): Promise<ResultadoRecorrido> {
@@ -201,12 +240,11 @@ async function recorrido(): Promise<ResultadoRecorrido> {
       yaw = Math.atan2(t.invertir ? pp.dx : -pp.dx, t.invertir ? pp.dz : -pp.dz);
       colocarCamara();
       mundo!.update!(DT);
-      const antes = mundo!.picoCargaMs();
       cielo.render!(DT, 0);
       mundo!.render!(DT, 0);
       fisica.update!(DT);
       const e = mundo!.estadisticas();
-      if (e.cargaMs.ultimo > 8 && mundo!.picoCargaMs() >= antes) lentos += e.cargaMs.ultimo > 8 ? 1 : 0;
+      if (e.cargaMs.ultimo > 8) lentos++;
       // Física y malla visual en los pies (y alrededor).
       for (const [ox, oz] of [
         [0, 0],
@@ -242,18 +280,30 @@ async function recorrido(): Promise<ResultadoRecorrido> {
     huecos,
     celdasCargadas: cargadas,
     celdasLiberadas: liberadas,
+    pasos: Object.fromEntries(
+      Object.entries(mundo!.estadisticas().cargaMs.pasos).map(([k, v]) => [k, Number(v.toFixed(1))]),
+    ),
   };
 }
 
 /** Llamadas y triángulos de cada sistema por separado (render directo, sin post). */
 function medirSistemas(): Record<string, { llamadas: number; triangulos: number }> {
   const g = mundo!.grupos;
-  const sistemas: Record<string, THREE.Object3D> = { suelo: g.suelo, agua: g.agua, vegetacion: g.vegetacion, hierba: g.hierba, horizonte: g.horizonte };
+  const sistemas: Record<string, THREE.Object3D> = {
+    suelo: g.suelo,
+    agua: g.agua,
+    vegetacion: g.vegetacion,
+    hierba: g.hierba,
+    horizonte: g.horizonte,
+  };
   const out: Record<string, { llamadas: number; triangulos: number }> = {};
   const medir = (): { llamadas: number; triangulos: number } => {
     renderer.info.reset();
     renderer.render(escena, camara);
-    return { llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles };
+    return {
+      llamadas: renderer.info.render.calls,
+      triangulos: renderer.info.render.triangles,
+    };
   };
   out.total = medir();
   const sombras = renderer.shadowMap.enabled;
@@ -275,8 +325,21 @@ declare global {
   interface Window {
     __banco?: {
       listo(): boolean;
-      info(): { llamadas: number; triangulos: number; texto: string; estadisticas: unknown };
-      irA(x: number, z: number, yawGrados?: number, pitchGrados?: number, hora?: number, altoM?: number, volar?: boolean): Promise<void>;
+      info(): {
+        llamadas: number;
+        triangulos: number;
+        texto: string;
+        estadisticas: unknown;
+      };
+      irA(
+        x: number,
+        z: number,
+        yawGrados?: number,
+        pitchGrados?: number,
+        hora?: number,
+        altoM?: number,
+        volar?: boolean,
+      ): Promise<void>;
       mirarA(x: number, y: number, z: number): void;
       avanzar(segundos: number): void;
       recorrido(): Promise<ResultadoRecorrido>;
@@ -288,7 +351,12 @@ declare global {
 let preparado = false;
 window.__banco = {
   listo: () => preparado,
-  info: () => ({ llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, texto: texto(), estadisticas: mundo!.estadisticas() }),
+  info: () => ({
+    llamadas: renderer.info.render.calls,
+    triangulos: renderer.info.render.triangles,
+    texto: texto(),
+    estadisticas: mundo!.estadisticas(),
+  }),
   async irA(x, z, yawGrados, pitchGrados, hora, altoM, volar) {
     pos.set(x, 0, z);
     if (yawGrados !== undefined) yaw = THREE.MathUtils.degToRad(yawGrados);
@@ -325,7 +393,11 @@ window.__banco = {
 async function iniciar(): Promise<void> {
   await fisica.init(s);
   cielo.init(s);
-  if (q.has('clima')) bus.emit('climaCambiado', { clima: q.get('clima') as Clima, intensidad: 1 });
+  if (q.has('clima'))
+    bus.emit('climaCambiado', {
+      clima: q.get('clima') as Clima,
+      intensidad: 1,
+    });
   colocarCamara();
   await mundo!.init(s);
   colocarCamara();

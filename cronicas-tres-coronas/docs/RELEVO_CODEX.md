@@ -115,9 +115,9 @@ Pruebas al último commit: typecheck limpio salvo lo que esté a medias en `src/
 
 ## 6. Estado: qué estaba EN CURSO al relevo
 
-Dos subagentes trabajaban cuando se hizo el relevo. Sus archivos están a medias: revísalos, termínalos y pruébalos.
+Al escribir el relevo, dos subagentes seguían trabajando. **Los dos terminaron después** (typecheck limpio, 314 pruebas en verde). Lo que queda es la INTEGRACIÓN (§7 B en adelante).
 
-- **terreno**, en `src/world/terreno/` (más `bancos/terreno.*` y `tests/unit/terreno.test.ts`): implementa
+- **terreno** (TERMINADO después de escribir este relevo: ver `docs/progress/terreno.md`, con sus «Pedidos a la integración»), en `src/world/terreno/` (más `bancos/terreno.*` y `tests/unit/terreno.test.ts`): implementa
   `MundoAbierto` (`src/core/mundo.ts`) con `crearMundoAbierto({escena, fisica, bus, calidad, semilla, camara?})`.
   - Alturas: `alturaBase` de `mundo.ts` + ruido.
   - Celdas de 128 m con streaming: 3 × 3 con detalle y física, 5 × 5 con LOD bajo.
@@ -138,8 +138,7 @@ Dos subagentes trabajaban cuando se hizo el relevo. Sus archivos están a medias
   - presupuesto: Castelvar ≤ 300 llamadas en total, con ≤ 150 de pueblos.
   - Banco con `?pueblo=&vista=&hora=`; capturas `pueblos-*.png`; informe `docs/progress/pueblos.md`.
 
-Cuando se hizo el relevo, `npm run typecheck` daba errores en `src/world/pueblos/plan.ts` y `suelos.ts` porque
-estaban a medias.
+Ya no hay errores de typecheck. Al integrar: crear la física con `terrenoDePrueba: false, altura: mundo.consulta.altura` y decidir si `pueblos` usa `suelos: false` (el terreno ya pinta calles y plazas).
 
 ## 7. Qué falta para cerrar la Entrega 2 (lista de trabajo)
 

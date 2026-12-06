@@ -77,7 +77,13 @@ export function geometriaCelda(d: DatosCelda): THREE.BufferGeometry {
 // Horizonte
 
 /** Dominio del horizonte (m): todo el mapa con las montañas del borde y algo más. */
-export const DOMINIO_HORIZONTE = { xMin: -2400, xMax: 2900, zMin: -2450, zMax: 2150, paso: 50 } as const;
+export const DOMINIO_HORIZONTE = {
+  xMin: -2400,
+  xMax: 2900,
+  zMin: -2450,
+  zMax: 2150,
+  paso: 50,
+} as const;
 
 const COPA: Partial<Record<IdBioma, number>> = {
   bosque: 0x34502a,
@@ -137,7 +143,8 @@ export function geometriaHorizonte(consulta: ConsultaTerreno, medios: readonly T
   const wz = nz + 1;
   const ext = new Float32Array((wx + 2) * (wz + 2));
   for (let f = 0; f < wz + 2; f++)
-    for (let c = 0; c < wx + 2; c++) ext[f * (wx + 2) + c] = consulta.altura(D.xMin + (c - 1) * D.paso, D.zMin + (f - 1) * D.paso);
+    for (let c = 0; c < wx + 2; c++)
+      ext[f * (wx + 2) + c] = consulta.altura(D.xMin + (c - 1) * D.paso, D.zMin + (f - 1) * D.paso);
   const pos = new Float32Array(wx * wz * 3);
   const nor = new Float32Array(wx * wz * 3);
   const col = new Float32Array(wx * wz * 3);
@@ -189,7 +196,8 @@ export function lavaPico(r: number, th: number): number {
   const cr = P.crater.radio;
   let v = 0;
   // Fondo del cráter (lago de lava con costra).
-  if (r < cr * 0.9) v = Math.max(v, 0.55 + 0.45 * suave(0.35, 0.75, valor2(Math.cos(th) * r * 0.12, Math.sin(th) * r * 0.12, 77)));
+  if (r < cr * 0.9)
+    v = Math.max(v, 0.55 + 0.45 * suave(0.35, 0.75, valor2(Math.cos(th) * r * 0.12, Math.sin(th) * r * 0.12, 77)));
   // Grietas brillantes en el labio del cráter.
   v = Math.max(v, (1 - suave(0, 12, Math.abs(r - cr * 0.95))) * 0.6);
   // Ríos de lava: 7 lenguas que bajan serpenteando desde el borde, cada vez más finas.
@@ -217,7 +225,8 @@ export function geometriaPico(consulta: ConsultaTerreno, medios?: readonly THREE
   const col = new Float32Array(total * 3);
   const uv = new Float32Array(total * 2);
   // Los mismos tonos que las texturas de roca y ceniza de las celdas cercanas (sin salto de color al cambiar de malla).
-  const roca = medios?.[CAPA.roca]?.clone().multiplyScalar(0.62) ?? new THREE.Color().setHex(0x3b3234, THREE.SRGBColorSpace);
+  const roca =
+    medios?.[CAPA.roca]?.clone().multiplyScalar(0.62) ?? new THREE.Color().setHex(0x3b3234, THREE.SRGBColorSpace);
   const ceniza = medios?.[CAPA.ceniza]?.clone() ?? new THREE.Color().setHex(0x6b625c, THREE.SRGBColorSpace);
   const quemado = new THREE.Color().setHex(0x2a2224, THREE.SRGBColorSpace);
   const c3 = new THREE.Color();
@@ -240,10 +249,13 @@ export function geometriaPico(consulta: ConsultaTerreno, medios?: readonly THREE
       nor.set([gx / l, (2 * e) / l, gz / l], v * 3);
       // Roca oscura arriba, ceniza clara en la falda, vetas quemadas.
       const vena = suave(0.55, 0.8, crestas(Math.cos(th) * 9 + r / 90, Math.sin(th) * 9, 17, 2));
-      c3.copy(roca).lerp(ceniza, suave(200, 420, r) * 0.6).lerp(quemado, vena * 0.6);
+      c3.copy(roca)
+        .lerp(ceniza, suave(200, 420, r) * 0.6)
+        .lerp(quemado, vena * 0.6);
       c3.multiplyScalar(0.9 + 0.2 * valor2(x / 41, z / 41, 23));
       // En la falda, el mismo color que el horizonte (sin borde visible entre las dos mallas).
-      if (medios && r > 330) c3.lerp(colorLejano(consulta, medios, x, z, h, (2 * e) / l, cl, tmp), suave(330, RADIO_PICO * 0.92, r));
+      if (medios && r > 330)
+        c3.lerp(colorLejano(consulta, medios, x, z, h, (2 * e) / l, cl, tmp), suave(330, RADIO_PICO * 0.92, r));
       col.set([c3.r, c3.g, c3.b], v * 3);
       uv.set([s / SECTORES, r / RADIO_PICO], v * 2);
     }

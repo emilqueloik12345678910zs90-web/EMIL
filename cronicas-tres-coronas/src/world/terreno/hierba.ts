@@ -80,7 +80,13 @@ export interface Hierba {
   readonly malla: THREE.InstancedMesh;
   calidad: QualityLevel;
   /** Recoloca la hierba alrededor de (cx, cz); `muestra` lee el suelo. Devuelve true si cambió algo. */
-  actualizar(cx: number, cz: number, muestra: (x: number, z: number) => MuestraHierba | null, fx?: number, fz?: number): boolean;
+  actualizar(
+    cx: number,
+    cz: number,
+    muestra: (x: number, z: number) => MuestraHierba | null,
+    fx?: number,
+    fz?: number,
+  ): boolean;
   /** Olvida las baldosas guardadas (al cambiar celdas cargadas o la calidad). */
   invalidar(x0?: number, z0?: number, x1?: number, z1?: number): void;
   tiempo(t: number): void;
@@ -89,14 +95,22 @@ export interface Hierba {
 
 export function crearHierba(semilla: number): Hierba {
   const MAX = 9000;
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.9,
+    metalness: 0,
+    side: THREE.DoubleSide,
+  });
   const uTiempo = { value: 0 };
   const uRadio = { value: HIERBA.med.radio };
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTiempo = uTiempo;
     sh.uniforms.uRadio = uRadio;
     // Sin voltear la normal en la cara de atrás: la brizna se ilumina igual por los dos lados.
-    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n\tnormal = normalize(vNormal);');
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <normal_fragment_begin>',
+      '#include <normal_fragment_begin>\n\tnormal = normalize(vNormal);',
+    );
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nuniform float uTiempo;\nuniform float uRadio;')
       .replace(
@@ -132,7 +146,12 @@ export function crearHierba(semilla: number): Hierba {
   const s = new THREE.Vector3();
   const ARRIBA = new THREE.Vector3(0, 1, 0);
 
-  const baldosa = (bi: number, bj: number, muestra: (x: number, z: number) => MuestraHierba | null, densidad: number): Baldosa | null => {
+  const baldosa = (
+    bi: number,
+    bj: number,
+    muestra: (x: number, z: number) => MuestraHierba | null,
+    densidad: number,
+  ): Baldosa | null => {
     const clave = `${bi},${bj}`;
     const c = cache.get(clave);
     if (c) return c;

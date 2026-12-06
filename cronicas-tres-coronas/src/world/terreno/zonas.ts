@@ -77,9 +77,19 @@ function anadirLinea(puntos: readonly P2[], mitad: number, suelo: IdSuelo, camin
   for (let i = 1; i < puntos.length; i++) {
     const a = puntos[i - 1]!;
     const b = puntos[i]!;
-    const s: Segmento = { ax: a.x, az: a.z, bx: b.x, bz: b.z, mitad, suelo, camino };
+    const s: Segmento = {
+      ax: a.x,
+      az: a.z,
+      bx: b.x,
+      bz: b.z,
+      mitad,
+      suelo,
+      camino,
+    };
     const r = mitad + MARGEN_CAMINO;
-    cubrir(Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r, (e) => e.segs.push(s));
+    cubrir(Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r, (e) =>
+      e.segs.push(s),
+    );
   }
 }
 
@@ -94,8 +104,22 @@ function construir(): void {
       const z = pl.zona;
       const plaza: Plaza =
         z.forma === 'circulo'
-          ? { forma: 'circulo', x: z.x, z: z.z, radio: z.radio, rect: null, suelo: pl.suelo }
-          : { forma: 'rect', x: z.rect.x, z: z.rect.z, radio: Math.hypot(z.rect.ancho, z.rect.fondo) / 2, rect: z.rect, suelo: pl.suelo };
+          ? {
+              forma: 'circulo',
+              x: z.x,
+              z: z.z,
+              radio: z.radio,
+              rect: null,
+              suelo: pl.suelo,
+            }
+          : {
+              forma: 'rect',
+              x: z.rect.x,
+              z: z.rect.z,
+              radio: Math.hypot(z.rect.ancho, z.rect.fondo) / 2,
+              rect: z.rect,
+              suelo: pl.suelo,
+            };
       const r = plaza.radio + 4;
       cubrir(plaza.x - r, plaza.z - r, plaza.x + r, plaza.z + r, (e) => e.plazas.push(plaza));
     }
@@ -115,22 +139,52 @@ function construir(): void {
         anadirRect(rectDeEdificio(el));
         break;
       case 'muralla': {
-        const grueso = el.pieza === 'tramo' ? MURALLA.tramo.grueso : el.pieza === 'torre' ? MURALLA.torre.diametro : MURALLA.puerta.fondo;
+        const grueso =
+          el.pieza === 'tramo'
+            ? MURALLA.tramo.grueso
+            : el.pieza === 'torre'
+              ? MURALLA.torre.diametro
+              : MURALLA.puerta.fondo;
         const largo = el.pieza === 'torre' ? MURALLA.torre.diametro : el.largo;
         // Los tramos tienen el largo en X local (rot = atan2(−dz, dx)).
-        anadirRect({ x: el.x, z: el.z, rot: el.rot, ancho: largo * el.escala, fondo: grueso * el.escala });
+        anadirRect({
+          x: el.x,
+          z: el.z,
+          rot: el.rot,
+          ancho: largo * el.escala,
+          fondo: grueso * el.escala,
+        });
         break;
       }
       case 'puente':
-        anadirRect({ x: el.x, z: el.z, rot: el.puente.rot, ancho: el.puente.ancho + 1, fondo: el.puente.largo + 2 });
+        anadirRect({
+          x: el.x,
+          z: el.z,
+          rot: el.puente.rot,
+          ancho: el.puente.ancho + 1,
+          fondo: el.puente.largo + 2,
+        });
         break;
       case 'objeto': {
-        const r = el.id === 'valla' ? 1.1 : el.id === 'fuente' ? 4.5 : el.id === 'carro' || el.id === 'puesto-mercado' ? 2 : 1;
-        anadirRect({ x: el.x, z: el.z, rot: el.rot, ancho: 2 * r * el.escala, fondo: (el.id === 'valla' ? 0.6 : 2 * r) * el.escala });
+        const r =
+          el.id === 'valla' ? 1.1 : el.id === 'fuente' ? 4.5 : el.id === 'carro' || el.id === 'puesto-mercado' ? 2 : 1;
+        anadirRect({
+          x: el.x,
+          z: el.z,
+          rot: el.rot,
+          ancho: 2 * r * el.escala,
+          fondo: (el.id === 'valla' ? 0.6 : 2 * r) * el.escala,
+        });
         break;
       }
       case 'arbol':
-        anadirRect({ x: el.x, z: el.z, rot: 0, ancho: 3 * el.escala, fondo: 3 * el.escala });
+        anadirRect({
+          x: el.x,
+          z: el.z,
+          rot: 0,
+          ancho: 3 * el.escala,
+          fondo: 3 * el.escala,
+        });
         break;
     }
   }

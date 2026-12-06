@@ -39,7 +39,14 @@ import {
   crearTexturaControl,
   type TexturasSuelo,
 } from './material';
-import { DOMINIO_HORIZONTE, RADIO_PICO, geometriaCelda, geometriaHorizonte, geometriaPico, mapaLavaPico } from './malla';
+import {
+  DOMINIO_HORIZONTE,
+  RADIO_PICO,
+  geometriaCelda,
+  geometriaHorizonte,
+  geometriaPico,
+  mapaLavaPico,
+} from './malla';
 import { crearVegetacion } from './vegetacion';
 import { enPlanta, firme } from './zonas';
 
@@ -58,7 +65,10 @@ export interface OpcionesMundoAbierto {
   base?: string | null;
   /** Vegetación instanciada (por defecto true). */
   vegetacion?: boolean;
-  /** Dibuja también los árboles «clase: arbol» de `elementosEnCelda` (pueblos y lugares). Por defecto true. */
+  /**
+   * Dibuja también los árboles «clase: arbol» de `elementosEnCelda` (pueblos y lugares). Por defecto false: los pone
+   * `pueblos` (con el árbol partido inclinado). Ponlo a true solo si `pueblos` no está activo (bancos).
+   */
   arbolesDeElementos?: boolean;
   /** ms de carga por fotograma (por defecto 6). */
   presupuestoMs?: number;
@@ -69,18 +79,36 @@ export interface OpcionesMundoAbierto {
 export interface EstadisticasMundo {
   celdas: { detalle: number; lejos: number; enCola: number };
   /** Objetos de dibujo por sistema (aprox. llamadas antes de recortar por frustum; sin sombras). */
-  objetos: { suelo: number; agua: number; vegetacion: number; hierba: number; horizonte: number };
+  objetos: {
+    suelo: number;
+    agua: number;
+    vegetacion: number;
+    hierba: number;
+    horizonte: number;
+  };
   instancias: { vegetacion: number; hierba: number };
   /** Triángulos de las mallas de suelo cargadas (sin vegetación). */
   triangulosSuelo: number;
   /** Peor ms de carga en un fotograma desde el último reinicio, último ms y ms medio por celda. */
-  cargaMs: { pico: number; ultimo: number; mediaCelda: number };
+  cargaMs: {
+    pico: number;
+    ultimo: number;
+    mediaCelda: number;
+    pasos: Record<string, number>;
+  };
 }
 
 export interface MundoAbiertoTerreno extends MundoAbierto {
   readonly consulta: ConsultaTerreno;
   /** Grupos de la escena por sistema (para medir llamadas por sistema en los bancos). */
-  readonly grupos: { raiz: THREE.Group; suelo: THREE.Group; agua: THREE.Group; vegetacion: THREE.Group; hierba: THREE.Object3D; horizonte: THREE.Group };
+  readonly grupos: {
+    raiz: THREE.Group;
+    suelo: THREE.Group;
+    agua: THREE.Group;
+    vegetacion: THREE.Group;
+    hierba: THREE.Object3D;
+    horizonte: THREE.Group;
+  };
   /** Copia el brillo del Pico (contrato de sky.ts) si no se pasó `cielo`. */
   actualizarPico(color: THREE.Color, intensidad: number): void;
   /** Altura de la malla visual cargada en (x, z) (o la de la consulta si no hay celda). */
@@ -137,14 +165,19 @@ const COLOR_HIERBA: Record<string, number> = {
   montana: 0x7c8a50,
 };
 
+/** Instancias de vegetación que se añaden por tanda (entre tanda y tanda se cede el fotograma). */
+const TANDA_VEG = 120;
+
 export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno {
   const consulta = crearConsulta(o.semilla ?? 1);
   const presupuesto = o.presupuestoMs ?? 6;
   const base =
-    o.base === undefined ? `${(import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'}assets/mundo/` : o.base;
+    o.base === undefined
+      ? `${(import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'}assets/mundo/`
+      : o.base;
   const conVegetacion = o.vegetacion !== false;
-  const arbolesDeElementos = o.arbolesDeElementos !== false;
-  const nivelCalidad = (): QualityLevel => (typeof o.calidad === 'string' ? o.calidad : o.calidad?.nivel ?? 'med');
+  const arbolesDeElementos = o.arbolesDeElementos === true;
+  const nivelCalidad = (): QualityLevel => (typeof o.calidad === 'string' ? o.calidad : (o.calidad?.nivel ?? 'med'));
 
   const raiz = new THREE.Group();
   raiz.name = 'mundo-abierto';
@@ -183,6 +216,9 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
   let relojRegion = 0;
   let tiempo = 0;
   const desuscribir: (() => void)[] = [];
+  /** Peor ms de cada paso del pipeline de una celda (para encontrar tirones). */
+  const pasos = new Map<string, number>();
+  let paso = '';
 
   const camaraActual = (): THREE.Camera | null => {
     const c = o.camara;
@@ -202,14 +238,26 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
         const j = c.j + dj;
         if (!cargable(i, j)) continue;
         const cerca = Math.abs(di) <= 1 && Math.abs(dj) <= 1;
-        out.set(`${i},${j}`, { id: idCelda(i, j), nivel: cerca ? 'detalle' : 'lejos', prioridad: (cerca ? 0 : 10) + Math.abs(di) + Math.abs(dj) });
+        out.set(`${i},${j}`, {
+          id: idCelda(i, j),
+          nivel: cerca ? 'detalle' : 'lejos',
+          prioridad: (cerca ? 0 : 10) + Math.abs(di) + Math.abs(dj),
+        });
       }
     return out;
   };
 
+  /** Quita un trabajo pendiente; `return()` ejecuta el `finally` de `cargarCelda` y suelta lo ya creado. */
+  const soltarTrabajo = (clave: string): void => {
+    const tr = trabajos.get(clave);
+    if (!tr) return;
+    trabajos.delete(clave);
+    tr.gen.return();
+  };
+
   const liberar = (clave: string): void => {
     const c = celdas.get(clave);
-    trabajos.delete(clave);
+    soltarTrabajo(clave);
     if (!c) return;
     c.malla.removeFromParent();
     c.malla.geometry.dispose();
@@ -238,7 +286,9 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
     const medir = (): void => {
       msPropios += ahora() - t;
     };
+    paso = 'generar';
     const datos = yield* generarCelda(consulta, id.i, id.j, nivel);
+    paso = 'arboles';
     t = ahora();
     // Vegetación (repartida por capas).
     const lista: Instancia[] = [];
@@ -246,6 +296,7 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
       colocarCapa(datos, 'arboles', consulta.semilla, lista);
       medir();
       yield;
+      paso = 'medios';
       t = ahora();
       if (nivel === 'detalle') colocarCapa(datos, 'medios', consulta.semilla, lista);
       else {
@@ -255,11 +306,13 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
       }
       medir();
       yield;
+      paso = 'pequenas';
       t = ahora();
       if (nivel === 'detalle') {
         colocarCapa(datos, 'pequenas', consulta.semilla, lista);
         medir();
         yield;
+        paso = 'malla';
         t = ahora();
       }
     }
@@ -276,8 +329,38 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
     malla.receiveShadow = true;
     malla.updateMatrixWorld();
     const mAgua = datos.agua ? crearMallaAgua(datos.agua, agua.material) : null;
-    medir();
-    yield;
+    // Si el trabajo se abandona antes de entrar en escena (gen.return()), se suelta lo creado hasta ahí.
+    const manejadores: number[] = [];
+    let completado = false;
+    try {
+      medir();
+      yield;
+      paso = 'vegetacion';
+      t = ahora();
+      // En tandas: addInstance y, sobre todo, el crecimiento de los BatchedMesh cuestan; así ninguna tanda pasa de ~2 ms.
+      for (let k = 0; k < lista.length; k += TANDA_VEG) {
+        if (k > 0) {
+          medir();
+          yield;
+          t = ahora();
+        }
+        const tanda = veg.anadir(lista.slice(k, k + TANDA_VEG));
+        for (const h of tanda) manejadores.push(h);
+      }
+      medir();
+      yield;
+      completado = true;
+    } finally {
+      if (!completado) {
+        veg.quitar(manejadores);
+        geo.dispose();
+        mat.dispose();
+        tA.dispose();
+        tB.dispose();
+        mAgua?.geometry.dispose();
+      }
+    }
+    paso = 'fisica';
     t = ahora();
     // Sustituye a la celda anterior (si cambia de nivel) sin dejar hueco.
     const previa = celdas.get(clave);
@@ -304,21 +387,27 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
         const tr = NATURALEZA[it.especie].tronco;
         if (tr <= 0) continue;
         const r = tr * it.escala * (it.especie.startsWith('roca') ? 0.75 : 1);
-        const media = it.especie.startsWith('roca') ? Math.max(0.5, NATURALEZA[it.especie].alto * it.escala * 0.4) : 2.5 * it.escala;
+        const media = it.especie.startsWith('roca')
+          ? Math.max(0.5, NATURALEZA[it.especie].alto * it.escala * 0.4)
+          : 2.5 * it.escala;
         o.fisica.anadirCilindro(new THREE.Vector3(it.x, it.y + media, it.z), r, media, g);
       }
       conFisica = true;
     }
-    medir();
-    yield;
-    t = ahora();
-    const manejadores = veg.anadir(lista);
     // Árboles puestos a mano en los datos (plaza de Robledo, lugares…).
     if (conVegetacion && arbolesDeElementos) {
       const extra: Instancia[] = [];
       for (const el of elementosArboles(id.i, id.j)) {
         if (nivel !== 'detalle' && !esGrande(el.id)) continue;
-        extra.push({ especie: el.id, variante: 0, x: el.x, y: alturaEnRejilla(datos, el.x, el.z) - 0.1, z: el.z, rot: el.rot, escala: el.escala });
+        extra.push({
+          especie: el.id,
+          variante: 0,
+          x: el.x,
+          y: alturaEnRejilla(datos, el.x, el.z) - 0.1,
+          z: el.z,
+          rot: el.rot,
+          escala: el.escala,
+        });
         if (nivel === 'detalle' && o.fisica && NATURALEZA[el.id].tronco > 0) {
           const media = 2.5 * el.escala;
           o.fisica.anadirCilindro(
@@ -329,7 +418,7 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
           );
         }
       }
-      manejadores.push(...veg.anadir(extra));
+      for (const h of veg.anadir(extra)) manejadores.push(h);
     }
     celdas.set(clave, {
       id,
@@ -366,7 +455,10 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
 
   /** Recalcula qué celdas hacen falta y encola los trabajos. */
   const planificar = (forzar = false): void => {
-    const c = { i: Math.floor(foco.x / TAM_CELDA), j: Math.floor(foco.z / TAM_CELDA) };
+    const c = {
+      i: Math.floor(foco.x / TAM_CELDA),
+      j: Math.floor(foco.z / TAM_CELDA),
+    };
     if (centro && !forzar) {
       // Histéresis: solo cambia el centro al salir 12 m de la celda central.
       const x0 = centro.i * TAM_CELDA - 12;
@@ -376,16 +468,22 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
     centro = c;
     const quiero = deseadas(c);
     for (const clave of [...celdas.keys()]) if (!quiero.has(clave)) liberar(clave);
-    for (const clave of [...trabajos.keys()]) if (!quiero.has(clave)) trabajos.delete(clave);
+    for (const clave of [...trabajos.keys()]) if (!quiero.has(clave)) soltarTrabajo(clave);
     for (const [clave, d] of quiero) {
       const actual = celdas.get(clave);
       if (actual?.nivel === d.nivel) {
-        trabajos.delete(clave);
+        soltarTrabajo(clave);
         continue;
       }
       const tr = trabajos.get(clave);
       if (tr?.nivel === d.nivel) continue;
-      trabajos.set(clave, { id: d.id, clave, nivel: d.nivel, gen: cargarCelda(d.id, d.nivel) });
+      soltarTrabajo(clave);
+      trabajos.set(clave, {
+        id: d.id,
+        clave,
+        nivel: d.nivel,
+        gen: cargarCelda(d.id, d.nivel),
+      });
     }
   };
 
@@ -409,9 +507,13 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
         }
       }
       if (!mejor) break;
+      const tp = ahora();
       const r = mejor.gen.next();
+      const dur = ahora() - tp;
+      if (dur > (pasos.get(paso) ?? 0)) pasos.set(paso, dur);
       if (r.done) trabajos.delete(mejor.clave);
-      if (ahora() - t0 >= ms) break;
+      // No empieza otro paso pasado el 60 % del presupuesto: el último paso (≤ ~3 ms) cabe en el resto.
+      if (ahora() - t0 >= ms * 0.6) break;
     }
     return ahora() - t0;
   };
@@ -421,19 +523,29 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
   const construirHorizonte = (): void => {
     const medios = texturas?.medios ?? [];
     const g = geometriaHorizonte(consulta, medios.length ? medios : COLORES_RESPALDO());
-    const matH = crearMaterialLejano({ mascara, hueco: new THREE.Vector3(PICO_CENICIENTO.x, PICO_CENICIENTO.z, RADIO_PICO) });
+    const matH = crearMaterialLejano({
+      mascara,
+      hueco: new THREE.Vector3(PICO_CENICIENTO.x, PICO_CENICIENTO.z, RADIO_PICO),
+    });
     const h = new THREE.Mesh(g, matH);
     h.name = 'horizonte';
     h.frustumCulled = false;
     h.renderOrder = -0.5;
-    matPico = crearMaterialLejano({ mascara, emissiveMap: mapaLavaPico(), nieblaAltura: false });
+    matPico = crearMaterialLejano({
+      mascara,
+      emissiveMap: mapaLavaPico(),
+      nieblaAltura: false,
+    });
     // Contrato de sky.ts: el Pico lleva la mitad de niebla. Aquí, además, la falda lleva la niebla normal (igual
     // que el terreno de alrededor, sin «disco» visible) y la mitad solo desde ~400 m de altura.
     aplicarNieblaPico(matPico);
     const conNieblaPico = matPico.onBeforeCompile.bind(matPico);
     matPico.onBeforeCompile = (sh, r) => {
       conNieblaPico(sh, r);
-      sh.fragmentShader = sh.fragmentShader.replace(/fogFactor \*= ([0-9.]+);/, 'fogFactor *= mix(1.0, $1, smoothstep(60.0, 420.0, vMundo.y));');
+      sh.fragmentShader = sh.fragmentShader.replace(
+        /fogFactor \*= ([0-9.]+);/,
+        'fogFactor *= mix(1.0, $1, smoothstep(60.0, 420.0, vMundo.y));',
+      );
     };
     const clavePico = matPico.customProgramCacheKey.bind(matPico);
     matPico.customProgramCacheKey = () => `${clavePico()}|altura`;
@@ -445,7 +557,11 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
 
   // ---- Hierba: muestra del suelo cargado ----
 
-  const muestraTmp: MuestraHierba = { y: 0, hierba: 0, color: new THREE.Color() };
+  const muestraTmp: MuestraHierba = {
+    y: 0,
+    hierba: 0,
+    color: new THREE.Color(),
+  };
   const datosEn = (x: number, z: number): DatosCelda | null => {
     const c = celdas.get(`${Math.floor(x / TAM_CELDA)},${Math.floor(z / TAM_CELDA)}`);
     return c ? c.datos : null;
@@ -464,7 +580,8 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
     muestraTmp.color.setHex(COLOR_HIERBA[b] ?? 0x6f9a3e, THREE.SRGBColorSpace);
     // Hierba más seca donde el suelo es tierra.
     const seca = pesoCapa(d, 'tierra', x, z);
-    if (seca > 0.15) muestraTmp.color.lerp(new THREE.Color().setHex(0x9a9150, THREE.SRGBColorSpace), Math.min(0.6, seca));
+    if (seca > 0.15)
+      muestraTmp.color.lerp(new THREE.Color().setHex(0x9a9150, THREE.SRGBColorSpace), Math.min(0.6, seca));
     return muestraTmp;
   };
 
@@ -482,7 +599,14 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
     consulta,
     foco,
     cargadas,
-    grupos: { raiz, suelo: gSuelo, agua: gAgua, vegetacion: veg.grupo, hierba: hierba.malla, horizonte: gHorizonte },
+    grupos: {
+      raiz,
+      suelo: gSuelo,
+      agua: gAgua,
+      vegetacion: veg.grupo,
+      hierba: hierba.malla,
+      horizonte: gHorizonte,
+    },
     get listo() {
       return listo;
     },
@@ -524,13 +648,17 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
         const r = consulta.region(foco.x, foco.z);
         if (r !== regionActual) {
           regionActual = r;
-          bus?.emit('regionCambiada', { region: r, bioma: consulta.bioma(foco.x, foco.z) });
+          bus?.emit('regionCambiada', {
+            region: r,
+            bioma: consulta.bioma(foco.x, foco.z),
+          });
         }
       }
     },
     render(dt) {
       tiempo += dt;
       planificar();
+      ultimoMs = 0;
       if (trabajos.size) {
         ultimoMs = trabajar(presupuesto);
         if (ultimoMs > pico) pico = ultimoMs;
@@ -548,7 +676,14 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
         if (niebla) horizonte.copy(niebla.color);
         else horizonte.setRGB(l.cieloHorizonte.r, l.cieloHorizonte.g, l.cieloHorizonte.b, THREE.SRGBColorSpace);
         agua.actualizar(tiempo, solDir, solColor, cenit, horizonte);
-      } else agua.actualizar(tiempo, solDir.set(0.4, 0.8, 0.3).normalize(), solColor.setRGB(1, 0.95, 0.85), cenit.setRGB(0.25, 0.45, 0.75), horizonte.setRGB(0.7, 0.8, 0.88));
+      } else
+        agua.actualizar(
+          tiempo,
+          solDir.set(0.4, 0.8, 0.3).normalize(),
+          solColor.setRGB(1, 0.95, 0.85),
+          cenit.setRGB(0.25, 0.45, 0.75),
+          horizonte.setRGB(0.7, 0.8, 0.88),
+        );
       hierba.tiempo(tiempo);
     },
     actualizarPico(color, intensidad) {
@@ -572,16 +707,30 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
       }
       return {
         celdas: { detalle: det, lejos: lej, enCola: trabajos.size },
-        objetos: { suelo: celdas.size, agua: gAgua.children.length, vegetacion: veg.lotesActivos(), hierba: hierba.malla.count > 0 ? 1 : 0, horizonte: gHorizonte.children.length },
-        instancias: { vegetacion: veg.numInstancias, hierba: hierba.malla.count },
+        objetos: {
+          suelo: celdas.size,
+          agua: gAgua.children.length,
+          vegetacion: veg.lotesActivos(),
+          hierba: hierba.malla.count > 0 ? 1 : 0,
+          horizonte: gHorizonte.children.length,
+        },
+        instancias: {
+          vegetacion: veg.numInstancias,
+          hierba: hierba.malla.count,
+        },
         triangulosSuelo: Math.round(tri),
-        cargaMs: { pico, ultimo: ultimoMs, mediaCelda: numCeldas ? sumaCelda / numCeldas : 0 },
+        cargaMs: {
+          pico,
+          ultimo: ultimoMs,
+          mediaCelda: numCeldas ? sumaCelda / numCeldas : 0,
+          pasos: Object.fromEntries(pasos),
+        },
       };
     },
     dispose() {
       for (const d of desuscribir) d();
       for (const clave of [...celdas.keys()]) liberar(clave);
-      trabajos.clear();
+      for (const clave of [...trabajos.keys()]) soltarTrabajo(clave);
       veg.dispose();
       hierba.dispose();
       for (const m of gHorizonte.children as THREE.Mesh[]) {
@@ -618,8 +767,17 @@ export function crearMundoAbierto(o: OpcionesMundoAbierto): MundoAbiertoTerreno 
 
 // Árboles de los datos del mundo (pueblos y lugares).
 
-function elementosArboles(i: number, j: number): { id: IdEspecie; x: number; z: number; rot: number; escala: number }[] {
-  const out: { id: IdEspecie; x: number; z: number; rot: number; escala: number }[] = [];
+function elementosArboles(
+  i: number,
+  j: number,
+): { id: IdEspecie; x: number; z: number; rot: number; escala: number }[] {
+  const out: {
+    id: IdEspecie;
+    x: number;
+    z: number;
+    rot: number;
+    escala: number;
+  }[] = [];
   for (const e of elementosEnCelda(i, j)) if (e.clase === 'arbol') out.push(e);
   return out;
 }

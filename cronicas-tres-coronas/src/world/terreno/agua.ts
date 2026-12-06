@@ -110,12 +110,23 @@ export function crearMaterialAgua(): MaterialAgua {
       uSolColor: { value: new THREE.Color(1, 0.95, 0.85) },
       uCenit: { value: new THREE.Color(0.25, 0.45, 0.75) },
       uHorizonte: { value: new THREE.Color(0.7, 0.8, 0.88) },
-      uHondo: { value: new THREE.Color().setHex(0x1d3b45, THREE.SRGBColorSpace) },
-      uSomero: { value: new THREE.Color().setHex(0x4f7a6c, THREE.SRGBColorSpace) },
+      uHondo: {
+        value: new THREE.Color().setHex(0x1d3b45, THREE.SRGBColorSpace),
+      },
+      uSomero: {
+        value: new THREE.Color().setHex(0x4f7a6c, THREE.SRGBColorSpace),
+      },
     },
   ]);
   uniforms.uOndas!.value = crearNormalOndas();
-  const material = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms, transparent: true, fog: true, depthWrite: false });
+  const material = new THREE.ShaderMaterial({
+    vertexShader: vert,
+    fragmentShader: frag,
+    uniforms,
+    transparent: true,
+    fog: true,
+    depthWrite: false,
+  });
   return {
     material,
     actualizar(t, solDir, solColor, cenit, horizonte) {

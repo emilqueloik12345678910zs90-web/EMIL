@@ -15,10 +15,22 @@ export const CONTROL: Record<NivelCelda, number> = { detalle: 128, lejos: 32 };
 /** Rejilla de biomas: cada 4 m. */
 export const PASO_BIOMA = 4;
 
-export const CAPA: Readonly<Record<IdSuelo, number>> = Object.fromEntries(SUELOS.map((s, k) => [s, k])) as Record<IdSuelo, number>;
+export const CAPA: Readonly<Record<IdSuelo, number>> = Object.fromEntries(SUELOS.map((s, k) => [s, k])) as Record<
+  IdSuelo,
+  number
+>;
 export const NUM_CAPAS = SUELOS.length;
 
-export const BIOMAS: readonly IdBioma[] = ['prado', 'bosque', 'taiga', 'nieve', 'bosqueAntiguo', 'ceniza', 'orilla', 'montana'];
+export const BIOMAS: readonly IdBioma[] = [
+  'prado',
+  'bosque',
+  'taiga',
+  'nieve',
+  'bosqueAntiguo',
+  'ceniza',
+  'orilla',
+  'montana',
+];
 const IDX_BIOMA: Record<IdBioma, number> = Object.fromEntries(BIOMAS.map((b, k) => [b, k])) as Record<IdBioma, number>;
 
 export interface AguaCelda {
@@ -57,7 +69,11 @@ export interface DatosCelda {
 }
 
 /** Altura de la malla de la celda en (x, z): misma triangulación que la malla y que el heightfield de Rapier. */
-export function alturaEnRejilla(d: Pick<DatosCelda, 'x0' | 'z0' | 'n' | 'paso' | 'alturas'>, x: number, z: number): number {
+export function alturaEnRejilla(
+  d: Pick<DatosCelda, 'x0' | 'z0' | 'n' | 'paso' | 'alturas'>,
+  x: number,
+  z: number,
+): number {
   const n = d.n;
   let u = (x - d.x0) / d.paso;
   let v = (z - d.z0) / d.paso;
@@ -189,7 +205,8 @@ export function aplicarFirmeYPendiente(x: number, z: number, ny: number, semilla
   }
   const f = firme(x, z);
   if (f.exceso < 4) {
-    const borde = (valor2(x / 2.1, z / 2.1, semilla + 59) - 0.5) * 1.1 + (valor2(x / 6.3, z / 6.3, semilla + 61) - 0.5) * 0.8;
+    const borde =
+      (valor2(x / 2.1, z / 2.1, semilla + 59) - 0.5) * 1.1 + (valor2(x / 6.3, z / 6.3, semilla + 61) - 0.5) * 0.8;
     const e = f.exceso + borde;
     const wr = 1 - suave(-0.5, 0.45, e);
     // Bordes gastados de tierra junto a los caminos (no en calles empedradas).
@@ -207,7 +224,7 @@ function escribirControl(w: Float32Array, k: number, a: Uint8Array, b: Uint8Arra
   for (let c = 0; c < NUM_CAPAS; c++) s += w[c]!;
   const inv = s > 1e-5 ? 255 / s : 0;
   if (inv === 0) w[CAPA.hierba] = 1;
-  const q = (c: number): number => Math.round((inv === 0 ? (c === CAPA.hierba ? 255 : 0) : w[c]! * inv));
+  const q = (c: number): number => Math.round(inv === 0 ? (c === CAPA.hierba ? 255 : 0) : w[c]! * inv);
   a[k * 4] = q(CAPA.hierba);
   a[k * 4 + 1] = q(CAPA.tierra);
   a[k * 4 + 2] = q(CAPA.camino);
@@ -256,7 +273,12 @@ const ahora = (): number => (typeof performance !== 'undefined' ? performance.no
  * Genera los datos de la celda (i, j) al nivel dado. Cede (`yield`) cada pocas filas; quien lo llama decide cuánto
  * avanza por fotograma. El valor final (`return`) son los datos.
  */
-export function* generarCelda(consulta: ConsultaTerreno, i: number, j: number, nivel: NivelCelda): Generator<void, DatosCelda, void> {
+export function* generarCelda(
+  consulta: ConsultaTerreno,
+  i: number,
+  j: number,
+  nivel: NivelCelda,
+): Generator<void, DatosCelda, void> {
   let ms = 0;
   let t = ahora();
   const pausa = function* (): Generator<void, void, void> {
@@ -348,7 +370,25 @@ export function* generarCelda(consulta: ConsultaTerreno, i: number, j: number, n
   // Agua: rejilla de 4 m; cuadros con al menos una esquina mojada (el nivel se extiende a las vecinas secas).
   const agua = yield* generarAgua(consulta, x0, z0, tam, pausa);
   ms += ahora() - t;
-  return { i, j, nivel, x0, z0, tam, n, paso, alturas, normales, m, controlA, controlB, nb, biomas, agua, ms };
+  return {
+    i,
+    j,
+    nivel,
+    x0,
+    z0,
+    tam,
+    n,
+    paso,
+    alturas,
+    normales,
+    m,
+    controlA,
+    controlB,
+    nb,
+    biomas,
+    agua,
+    ms,
+  };
 }
 
 function* generarAgua(
@@ -426,7 +466,12 @@ function* generarAgua(
             const ff = f + df;
             const cc = c + dc;
             if (ff < 0 || cc < 0 || ff + 1 >= w || cc + 1 >= w) continue;
-            if (mojado[ff * w + cc] || mojado[ff * w + cc + 1] || mojado[(ff + 1) * w + cc] || mojado[(ff + 1) * w + cc + 1]) {
+            if (
+              mojado[ff * w + cc] ||
+              mojado[ff * w + cc + 1] ||
+              mojado[(ff + 1) * w + cc] ||
+              mojado[(ff + 1) * w + cc + 1]
+            ) {
               vecino = true;
               break;
             }
@@ -441,7 +486,11 @@ function* generarAgua(
       idx.push(a, cc, b, b, cc, d);
     }
   if (!idx.length) return null;
-  return { posiciones: new Float32Array(pos), profundidad: new Float32Array(prof), indices: new Uint32Array(idx) };
+  return {
+    posiciones: new Float32Array(pos),
+    profundidad: new Float32Array(prof),
+    indices: new Uint32Array(idx),
+  };
 }
 
 /** Alturas en el orden de Rapier (fila + columna·(n+1)) para `anadirTerrenoCelda`. */

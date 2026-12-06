@@ -34,6 +34,7 @@ import { bloomDeUrl, crearPost } from '../src/render/post';
 import { aplicarLuzBorde, aplicarNieblaPico, crearCielo } from '../src/render/sky';
 import { crearClima } from '../src/render/vfx/clima';
 import { crearPueblos, type TramoCalle } from '../src/world/pueblos';
+import type { Fisica } from '../src/physics/types';
 import { Suelos } from '../src/world/pueblos/suelos';
 
 const q = new URLSearchParams(location.search);
@@ -97,7 +98,7 @@ function vista(): Vista {
     const nz = Math.sin(r0);
     const p = c.poste;
     const cam = v3(p.x + nx * 4.2 + Math.sin(r0) * 1.6, 2.1, p.z + nz * 4.2 + Math.cos(r0) * 1.6);
-    return { cx: p.x, cz: p.z, cam, mira: v3(p.x + Math.sin(r0) * 0.8, 2.2, p.z + Math.cos(r0) * 0.8), heroe: { x: p.x + nx * 1.6 - Math.sin(r0) * 2.2, z: p.z + nz * 1.6 - Math.cos(r0) * 2.2, rot: Math.atan2(-nx, -nz) } };
+    return { cx: p.x, cz: p.z, cam, mira: v3(p.x + Math.sin(r0) * 0.8, 2.2, p.z + Math.cos(r0) * 0.8), heroe: { x: p.x + nx * 0.9 - Math.sin(r0) * 1.5, z: p.z + nz * 0.9 - Math.cos(r0) * 1.5, rot: Math.atan2(-nx, -nz) } };
   }
   const id = q.get('pueblo') ?? 'castelvar';
   const p = PUEBLO_POR_ID[id] ?? PUEBLO_POR_ID.castelvar!;
@@ -149,7 +150,7 @@ function vista(): Vista {
   }
   const dx = Math.sin(mejor.a);
   const dz = Math.cos(mejor.a);
-  return { cx: c.x, cz: c.z, cam: v3(c.x + dx * 30, 7, c.z + dz * 30), mira: v3(c.x - dx * 6, 3, c.z - dz * 6), heroe: { x: c.x + dx * 21, z: c.z + dz * 21, rot: Math.atan2(-dx, -dz) } };
+  return { cx: c.x, cz: c.z, cam: v3(c.x + dx * 30, 7, c.z + dz * 30), mira: v3(c.x - dx * 6, 3, c.z - dz * 6), heroe: { x: c.x + dx * 18, z: c.z + dz * 18, rot: Math.atan2(-dx, -dz) } };
 }
 
 const V = vista();
@@ -361,7 +362,14 @@ for (const o of decorado) escena.add(o);
 const clima = crearClima({ escena, camara: () => camara, bus, calidad: quality, alturaSuelo: alturaBase, automatico: false });
 const CAPA_SOMBRA = 5;
 if (!q.has('sombraPlena')) cielo.sol.shadow.camera.layers.enable(CAPA_SOMBRA);
-const pueblos = crearPueblos({ escena, fisica: null, mundo, bus, calidad: quality, clima, ...(q.has('sombraPlena') ? {} : { capaSombra: CAPA_SOMBRA }) });
+// Física falsa que solo cuenta colisionadores por grupo (el banco no carga Rapier).
+const gruposFisica = new Map<string, number>();
+const fisicaFalsa = {
+  anadirCaja: (_c: THREE.Vector3, _m: THREE.Vector3, _r?: number, g = '') => gruposFisica.set(g, (gruposFisica.get(g) ?? 0) + 1),
+  anadirCilindro: (_c: THREE.Vector3, _r: number, _h: number, g = '') => gruposFisica.set(g, (gruposFisica.get(g) ?? 0) + 1),
+  quitarGrupo: (g: string) => gruposFisica.delete(g),
+} as unknown as Fisica;
+const pueblos = crearPueblos({ escena, fisica: fisicaFalsa, mundo, bus, calidad: quality, clima, ...(q.has('sombraPlena') ? {} : { capaSombra: CAPA_SOMBRA }) });
 pueblos.fijarHora(hora);
 clima.fijarHora(hora);
 
@@ -461,10 +469,31 @@ declare global {
       listo(): boolean;
       avanzar(t: number): void;
       medir(): typeof medida & { estadisticas: ReturnType<typeof pueblos.estadisticas> };
+      /** Libera todas las celdas y las vuelve a cargar: memoria de GPU antes, vacía y después (fugas). */
+      ciclo(): Promise<{ antes: string; vacio: string; despues: string; estadisticasVacio: ReturnType<typeof pueblos.estadisticas>; gruposFisicaVacio: number; gruposFisica: string }>;
     };
   }
 }
+const memoria = (): string => {
+  dibujar(0.016);
+  const m = renderer.info.memory;
+  return `geometrías ${m.geometries} · texturas ${m.textures} · programas ${renderer.info.programs?.length ?? 0}`;
+};
 window.__banco = {
+  ciclo: async () => {
+    const antes = memoria();
+    for (const k of [...cargadas.keys()]) {
+      const [i, j] = k.split(',').map(Number) as [number, number];
+      for (const p of proveedores) p.liberar({ i, j });
+      cargadas.delete(k);
+    }
+    const vacio = memoria();
+    const estadisticasVacio = pueblos.estadisticas();
+    const gruposFisicaVacio = gruposFisica.size;
+    await mundo.prepararEn(V.cx, V.cz);
+    const despues = memoria();
+    return { antes, vacio, despues, estadisticasVacio, gruposFisicaVacio, gruposFisica: [...gruposFisica].map(([g, n]) => `${g}:${n}`).join(' ') };
+  },
   listo: () => listo,
   avanzar: (t) => dibujar(t),
   medir: () => {

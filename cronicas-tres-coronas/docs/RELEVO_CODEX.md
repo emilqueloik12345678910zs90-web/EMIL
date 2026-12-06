@@ -127,7 +127,7 @@ Dos subagentes trabajaban cuando se hizo el relevo. Sus archivos están a medias
   - Presupuesto en campo: ≤ 150 llamadas y ≤ 300.000 triángulos.
   - Banco con `?tp=` y `?recorrido=1`; capturas en `docs/screenshots/02/terreno-*.png`.
   - Informe en `docs/progress/terreno.md`.
-- **pueblos**, en `src/world/pueblos/` (más `bancos/pueblos.*` y `tests/unit/pueblos.test.ts`): es un `ProveedorCelda`
+- **pueblos** (TERMINADO después de escribir este relevo: ver `docs/progress/pueblos.md`, con sus «Pedidos a la integración»), en `src/world/pueblos/` (más `bancos/pueblos.*` y `tests/unit/pueblos.test.ts`): es un `ProveedorCelda`
   que coloca por celda:
   - Castelvar: muralla en tramos (repetir `tramo` cada metro, no estirarlo), 8 torres, 3 puertas, calles, plaza con
     fuente y mercado, edificios con nombre y 48 casas en InstancedMesh por variante y material;

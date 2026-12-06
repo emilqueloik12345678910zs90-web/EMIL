@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Banco · terreno del mundo abierto</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font: 13px system-ui, sans-serif; color: #eee; }
+      canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      #info { position: fixed; left: 6px; top: 6px; white-space: pre; font: 11px ui-monospace, monospace; opacity: 0.9;
+        background: rgba(27, 23, 18, 0.62); padding: 3px 5px; border-radius: 3px; pointer-events: none; }
+      #info.oculto { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="info">Cargando…</div>
+    <script type="module" src="./terreno.ts"></script>
+  </body>
+</html>

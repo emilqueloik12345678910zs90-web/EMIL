@@ -112,13 +112,13 @@ export interface EspecieNaturaleza {
 }
 
 export const NATURALEZA = {
-  roble: { archivo: 'roble', variantes: 5, alto: 11, lod: true, tronco: 0.45 },
-  'roble-grande': { archivo: 'roble-grande', variantes: 1, alto: 22, lod: true, tronco: 1.4 }, // plaza de Robledo
+  roble: { archivo: 'roble', variantes: 5, alto: 11, lod: true, tronco: 0.7 },
+  'roble-grande': { archivo: 'roble-grande', variantes: 1, alto: 22, lod: true, tronco: 2.2 }, // plaza de Robledo
   pino: { archivo: 'pino', variantes: 5, alto: 14, lod: true, tronco: 0.4 },
   'pino-nevado': { archivo: 'pino-nevado', variantes: 3, alto: 13, lod: true, tronco: 0.4 },
-  retorcido: { archivo: 'retorcido', variantes: 5, alto: 9, lod: true, tronco: 0.4 },
-  'arbol-palido': { archivo: 'arbol-palido', variantes: 3, alto: 24, lod: true, tronco: 1.1 }, // Sylvaren, corteza clara
-  seco: { archivo: 'seco', variantes: 5, alto: 8, lod: true, tronco: 0.35 }, // Marca de Ceniza
+  retorcido: { archivo: 'retorcido', variantes: 5, alto: 9, lod: true, tronco: 0.6 },
+  'arbol-palido': { archivo: 'arbol-palido', variantes: 3, alto: 24, lod: true, tronco: 1.9 }, // Sylvaren, corteza clara
+  seco: { archivo: 'seco', variantes: 5, alto: 8, lod: true, tronco: 0.45 }, // Marca de Ceniza
   arbusto: { archivo: 'arbusto', variantes: 2, alto: 1.4, lod: true, tronco: 0 },
   helecho: { archivo: 'helecho', variantes: 1, alto: 0.9, lod: false, tronco: 0 },
   flores: { archivo: 'flores', variantes: 4, alto: 0.5, lod: false, tronco: 0 },

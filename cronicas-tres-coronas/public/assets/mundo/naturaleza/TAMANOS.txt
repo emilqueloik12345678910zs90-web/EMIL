@@ -1,0 +1,26 @@
+roble          1057 KB · mat 3 · tri 8185/6986/5305/4852/4482 · lod 2421/2117/1809/1444/1449 · impostor 8 · tronco a 1 m r=0.73
+roble-grande    385 KB · mat 3 · tri 8185 · lod 2421 · impostor 8 · tronco a 1 m r=2.28
+pino            742 KB · mat 3 · tri 4717/4418/5426/4580/2804 · lod 1222/1013/1454/1595/1146 · impostor 8 · tronco a 1 m r=0.44
+pino-nevado     507 KB · mat 3 · tri 4717/4418/4580 · lod 1222/1013/1635 · impostor 8 · tronco a 1 m r=0.37
+retorcido      2050 KB · mat 3 · tri 11916/11478/12789/12300/13126 · lod 3478/3424/3943/3868/4057 · impostor 8 · tronco a 1 m r=0.60
+arbol-palido   1430 KB · mat 3 · tri 11916/12789/13126 · lod 3478/3810/4109 · impostor 8 · tronco a 1 m r=1.93
+seco           1034 KB · mat 2 · tri 6169/6557/5802/5702/5648 · lod 1540/1632/1438/1406/1406 · impostor 8 · tronco a 1 m r=0.43
+arbusto         295 KB · mat 2 · tri 1800/2736 · lod 604/1110 · impostor 8
+helecho          25 KB · mat 1 · tri 576
+flores          138 KB · mat 1 · tri 1510/3380/570/1284
+hierba           67 KB · mat 1 · tri 930/1304/1608/1864
+setas            88 KB · mat 1 · tri 880/3216
+roca            173 KB · mat 2 · tri 342/244/522 · lod 84/62/130 · impostor 8
+roca-grande     194 KB · mat 2 · tri 1108/864 · lod 276/216 · impostor 8
+piedras          91 KB · mat 1 · tri 378/230/367/528
+junco            61 KB · mat 1 · tri 3200/2608
+suelo hierba    201 KB (AmbientCG Grass004, CC0)
+suelo tierra    154 KB (AmbientCG Ground103, CC0)
+suelo camino    183 KB (AmbientCG Ground079S, CC0)
+suelo adoquin   173 KB (AmbientCG PavingStones070, CC0)
+suelo roca      213 KB (AmbientCG Rock030, CC0)
+suelo nieve      63 KB (AmbientCG Snow006, CC0)
+suelo ceniza    192 KB (AmbientCG Ground110, CC0)
+suelo arena      23 KB (AmbientCG Ground093C, CC0)
+suelo musgo     190 KB (AmbientCG Ground037, CC0)
+Total naturaleza: 8.14 MB · suelos: 1.36 MB

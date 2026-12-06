@@ -1,0 +1,47 @@
+{
+  "hierba": {
+    "fuente": "https://ambientcg.com/a/Grass004",
+    "licencia": "CC0 1.0",
+    "metros": 4
+  },
+  "tierra": {
+    "fuente": "https://ambientcg.com/a/Ground103",
+    "licencia": "CC0 1.0",
+    "metros": 4
+  },
+  "camino": {
+    "fuente": "https://ambientcg.com/a/Ground079S",
+    "licencia": "CC0 1.0",
+    "metros": 3
+  },
+  "adoquin": {
+    "fuente": "https://ambientcg.com/a/PavingStones070",
+    "licencia": "CC0 1.0",
+    "metros": 3
+  },
+  "roca": {
+    "fuente": "https://ambientcg.com/a/Rock030",
+    "licencia": "CC0 1.0",
+    "metros": 6
+  },
+  "nieve": {
+    "fuente": "https://ambientcg.com/a/Snow006",
+    "licencia": "CC0 1.0",
+    "metros": 6
+  },
+  "ceniza": {
+    "fuente": "https://ambientcg.com/a/Ground110",
+    "licencia": "CC0 1.0",
+    "metros": 4
+  },
+  "arena": {
+    "fuente": "https://ambientcg.com/a/Ground093C",
+    "licencia": "CC0 1.0",
+    "metros": 4
+  },
+  "musgo": {
+    "fuente": "https://ambientcg.com/a/Ground037",
+    "licencia": "CC0 1.0",
+    "metros": 4
+  }
+}

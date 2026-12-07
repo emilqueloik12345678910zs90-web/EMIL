@@ -73,7 +73,7 @@ async function probarVista(browser: Browser, v: (typeof VISTAS)[number], errores
     }
     // Encuadre estable para comparar capturas antes/después.
     await page.evaluate(() => {
-      window.__dbg!.tp(0, 6);
+      window.__dbg!.tp('robledo');
       window.__dbg!.setTime(10);
     });
     await page.waitForTimeout(800);

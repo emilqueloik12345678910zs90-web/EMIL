@@ -26,6 +26,7 @@ function informar(dbg: Dbg, nombre: string, ok: boolean, motivo = ''): boolean {
   return ok;
 }
 
+// Prados libres junto a Robledo (entrega 2), dentro de las celdas que se cargan al arrancar.
 /** Prepara un duelo: héroe en (x, z) mirando a −Z y un esqueleto despierto delante. */
 function duelo(c: Combate, x: number, z: number, distancia: number): ReturnType<Combate['aparecer']> {
   c.limpiar();
@@ -38,7 +39,7 @@ function duelo(c: Combate, x: number, z: number, distancia: number): ReturnType<
 export async function autotestCombate(dbg: Dbg, c: Combate, bus: EventBus): Promise<boolean> {
   const nombre = 'combate';
   try {
-    const e = duelo(c, 30, 30, 1.6);
+    const e = duelo(c, 460, 660, 1.6);
     const antes = { ...(dbg.estado().personaje as { xp: number; nivel: number }) };
     let muerto = false;
     const off = bus.on('enemigoMuerto', (ev) => {
@@ -65,7 +66,7 @@ export async function autotestCombate(dbg: Dbg, c: Combate, bus: EventBus): Prom
 export async function autotestEsquiva(dbg: Dbg, c: Combate, bus: EventBus): Promise<boolean> {
   const nombre = 'esquiva';
   try {
-    const e = duelo(c, -30, 30, 1.3);
+    const e = duelo(c, 580, 600, 1.3);
     const personaje = (): { vida: number } => dbg.estado().personaje as { vida: number };
     let avisado = false;
     const off = bus.on('avisoAtaque', (ev) => {

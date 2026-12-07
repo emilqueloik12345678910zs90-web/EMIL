@@ -26,28 +26,57 @@ html = html.replace(/<link rel="stylesheet"[^>]*href="\.\/assets\/([^"]+\.css)"[
   return `<style>${readFileSync(join(assets, f), 'utf8')}</style>`;
 });
 
-// Modelos en base64 + fetch sustituto (solo para estos nombres; el resto va a la red como siempre).
-const personajes = join(assets, 'personajes');
-const modelos: Record<string, string> = {};
-// Solo lo que carga el juego: desde el cierre de la entrega 1b, héroes y enemigos Quaternius (carpeta heroes/).
+// Recursos en base64 + `fetch` sustituto (GLTFLoader y ImageBitmapLoader) + `img.src` sustituto (TextureLoader).
+// Clave: la ruta bajo `assets/` (p. ej. `mundo/naturaleza/roble.glb`), así no chocan nombres de carpetas distintas.
+const recursos: Record<string, string> = {};
+const TIPOS: Record<string, string> = { glb: 'model/gltf-binary', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', json: 'application/json' };
+const anadir = (rel: string): void => {
+  recursos[rel] = readFileSync(join(assets, rel)).toString('base64');
+};
+// Solo lo que carga el juego: héroes y enemigos Quaternius (carpeta heroes/, sin las muestras de raza) y el mundo.
 // Los modelos KayKit y las muestras de raza solo los usan los bancos.
-const heroes = join(personajes, 'heroes');
-for (const f of readdirSync(heroes))
-  if (f.endsWith('.glb') && !f.startsWith('raza-')) modelos[f] = readFileSync(join(heroes, f)).toString('base64');
+for (const f of readdirSync(join(assets, 'personajes', 'heroes')))
+  if (f.endsWith('.glb') && !f.startsWith('raza-')) anadir(`personajes/heroes/${f}`);
+const recorrer = (dir: string): void => {
+  for (const f of readdirSync(join(assets, dir), { withFileTypes: true })) {
+    const rel = `${dir}/${f.name}`;
+    if (f.isDirectory()) recorrer(rel);
+    else if (TIPOS[f.name.split('.').pop() ?? ''] !== undefined) anadir(rel);
+  }
+};
+if (existsSync(join(assets, 'mundo'))) recorrer('mundo');
 const previo = `<script>
 (() => {
-  const M = ${JSON.stringify(modelos)};
+  const R = ${JSON.stringify(recursos)};
+  const T = ${JSON.stringify(TIPOS)};
+  const clave = (url) => {
+    let u = String(url).split('?')[0].split('#')[0];
+    // Normaliza «../» (los .glb del mundo piden ../texturas/…).
+    try { u = new URL(u, location.href).href; } catch (e) { /* tal cual */ }
+    const i = u.lastIndexOf('assets/');
+    return i < 0 ? null : decodeURIComponent(u.slice(i + 7));
+  };
+  const tipo = (k) => T[k.split('.').pop()] || 'application/octet-stream';
   const original = window.fetch.bind(window);
   window.fetch = (entrada, opciones) => {
     const url = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
-    const nombre = url.split('?')[0].split('/').pop();
-    const b64 = M[nombre];
-    if (b64 === undefined) return original(entrada, opciones);
+    const k = clave(url);
+    const b64 = k && R[k];
+    if (!b64) return original(entrada, opciones);
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return Promise.resolve(new Response(bytes, { status: 200, headers: { 'Content-Type': 'model/gltf-binary' } }));
+    return Promise.resolve(new Response(bytes, { status: 200, headers: { 'Content-Type': tipo(k) } }));
   };
+  const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    get() { return d.get.call(this); },
+    set(v) {
+      const k = clave(v);
+      d.set.call(this, k && R[k] ? 'data:' + tipo(k) + ';base64,' + R[k] : v);
+    },
+    configurable: true,
+  });
 })();
 </script>`;
 

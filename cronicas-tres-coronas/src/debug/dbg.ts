@@ -21,7 +21,10 @@ export interface JugadorDbg {
 export interface Dbg {
   version: string;
   estado(): Record<string, unknown>;
-  tp(x: number, z: number): void;
+  /** Teletransporta a (x, z) o a un lugar con nombre ('robledo', 'castelvar', 'lago', id de asentamiento o lugar). */
+  tp(x: number | string, z?: number): void;
+  /** Fuerza el clima (null = automático por región). */
+  clima(c: string | null, intensidad?: number): void;
   setTime(hora: number): void;
   give(objeto: string): void;
   startQuest(id: string): boolean;
@@ -58,6 +61,11 @@ export function instalarDbg(d: {
   entrada: Entrada;
   quality: QualityManager;
   personaje: Personaje;
+  /** Lugares con nombre para tp. */
+  lugares?: Record<string, { x: number; z: number }>;
+  /** Carga el mundo alrededor de un punto antes de soltar al jugador. */
+  preparar?: (x: number, z: number) => Promise<void> | void;
+  forzarClima?: (c: string | null, intensidad?: number) => void;
   misiones: MotorMisiones;
   modulos: () => string[];
   fps: () => number;
@@ -87,7 +95,13 @@ export function instalarDbg(d: {
         : null,
       misiones: d.misiones.estado,
     }),
-    tp: (x, z) => d.jugador?.teletransportar(x, z),
+    tp: (x, z) => {
+      const p = typeof x === 'string' ? d.lugares?.[x] : { x, z: z ?? 0 };
+      if (!p) return;
+      void d.preparar?.(p.x, p.z);
+      d.jugador?.teletransportar(p.x, p.z);
+    },
+    clima: (c, i) => d.forzarClima?.(c, i),
     setTime: (h) => d.s.clock.setHora(h),
     give: (o) => {
       darObjeto(d.personaje, o, d.s.bus);

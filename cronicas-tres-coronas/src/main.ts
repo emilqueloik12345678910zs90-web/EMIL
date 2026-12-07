@@ -29,7 +29,23 @@ import { crearBarras } from './ui/bars';
 import { crearBotonesCombate } from './ui/combat-buttons';
 import { crearHud } from './ui/hud';
 import { Entrada } from './ui/input';
-import { crearTerreno } from './world/test-terrain';
+import { crearMundoAbierto } from './world/terreno';
+import { crearPueblos } from './world/pueblos';
+import { crearClima } from './render/vfx/clima';
+import { instalarPost } from './render/post';
+import { INICIO as INICIO_MUNDO, LAGO, LUGARES, PUEBLOS } from './content/mundo';
+import type { Clima } from './core/mundo';
+
+/** Destinos de `__dbg.tp('nombre')`: a las afueras de cada pueblo (no en medio de la plaza), la orilla del lago y
+ * el borde de cada lugar de interés. */
+function lugaresTp(): Record<string, { x: number; z: number }> {
+  const l: Record<string, { x: number; z: number }> = {};
+  for (const p of PUEBLOS) l[p.id] = { x: p.x, z: p.z + p.radioDiseno + 8 };
+  for (const p of LUGARES) l[p.id] = { x: p.x, z: p.z + p.radio + 4 };
+  l.robledo = { x: INICIO_MUNDO.x, z: INICIO_MUNDO.z };
+  l.lago = { x: LAGO.x, z: LAGO.z - LAGO.radio - 12 };
+  return l;
+}
 
 async function arrancar(): Promise<void> {
   const params = parseParams(location.search);
@@ -38,7 +54,7 @@ async function arrancar(): Promise<void> {
 
   // ---- Servicios ----
   const bus = new EventBus();
-  const clock = new GameClock(bus, { horaInicial: INTRO.hora + 0.75 });
+  const clock = new GameClock(bus, { horaInicial: INTRO.hora });
   const rng = new Rng(params.seed);
   const s: Services = { bus, clock, rng };
   const quality = new QualityManager(bus, params.quality ?? 'med');
@@ -58,11 +74,25 @@ async function arrancar(): Promise<void> {
   const render = crearRender(canvas, quality);
   const entrada = new Entrada(raiz);
   const cielo = crearCielo(render.scene, quality, () => render.camara);
-  const mundo = crearTerreno(render.scene);
-  const fisica = crearFisica();
+  // Mundo abierto (entrega 2): terreno por celdas alrededor del jugador; empieza en Robledo a las 07:15.
+  const INICIO = { x: INICIO_MUNDO.x, z: INICIO_MUNDO.z };
+  // La física se crea antes que el mundo (el mundo le añade el suelo de cada celda) y usa su altura como respaldo.
+  let alturaMundo: (x: number, z: number) => number = () => 0;
+  const fisica = crearFisica({ terrenoDePrueba: false, altura: (x, z) => alturaMundo(x, z) });
+  const mundo = crearMundoAbierto({
+    escena: render.scene,
+    fisica,
+    bus,
+    calidad: quality,
+    semilla: params.seed,
+    camara: () => render.camara,
+    cielo,
+    inicio: INICIO,
+  });
+  alturaMundo = (x, z) => mundo.consulta.altura(x, z);
   const cargador = crearCargadorPersonajes();
   // La cámara sigue a este objeto; el combate le copia la posición del héroe y lee de él el giro de cámara.
-  const seguible = { visual: new THREE.Vector3(0, 0, 6), yawCamara: 0 };
+  const seguible = { visual: new THREE.Vector3(INICIO.x, 0, INICIO.z), yawCamara: INICIO_MUNDO.rotY };
   const camara = crearCamara(seguible, entrada, fisica);
   const sfx = crearSfx();
   const efectos = crearEfectos(render.scene, () => camara.camara, quality, {
@@ -72,7 +102,6 @@ async function arrancar(): Promise<void> {
   const barras = crearBarras(raiz, { nivelInicial: personaje.nivel });
   // «Cambiar héroe» es una herramienta de pruebas: solo con ?debug=1.
   const botones = crearBotonesCombate(raiz, entrada, { sfx, mostrarHeroe: params.debug });
-  const INICIO = { x: 0, z: 6 };
   const combate = crearCombate({
     scene: render.scene,
     entrada,
@@ -92,6 +121,29 @@ async function arrancar(): Promise<void> {
   botones.alCambiarHeroe = () => combate.siguienteClase();
   const perf = crearPanelRendimiento(raiz, render.renderer, quality, () => render.fps);
   render.camara = camara.camara;
+  // El Pico Ceniciento está a ~1,5 km: la cámara tiene que ver hasta el horizonte.
+  camara.camara.far = 2600;
+  camara.camara.updateProjectionMatrix();
+  instalarPost(render, quality, bus);
+  const clima = crearClima({
+    escena: render.scene,
+    camara: () => camara.camara,
+    bus,
+    calidad: quality,
+    alturaSuelo: (x, z) => mundo.consulta.altura(x, z),
+  });
+  const CAPA_SOMBRA = 5;
+  cielo.sol.shadow.camera.layers.enable(CAPA_SOMBRA);
+  const pueblos = crearPueblos({
+    escena: render.scene,
+    fisica,
+    mundo,
+    bus,
+    calidad: quality,
+    clima,
+    suelos: true,
+    capaSombra: CAPA_SOMBRA,
+  });
   hud.alDepurar = () => perf.alternar();
 
   // Héroes y enemigos (Quaternius, proporciones realistas) antes de crear actores. Solo se descarga el héroe de
@@ -106,10 +158,12 @@ async function arrancar(): Promise<void> {
   // El combate va antes de la cámara (la cámara sigue la posición ya actualizada) y la interfaz al final.
   reg
     .register(cielo)
-    .register(mundo)
     .register(fisica)
+    .register(mundo)
+    .register(pueblos)
     .register(combate)
     .register(camara)
+    .register(clima)
     .register(sfx)
     .register(efectos)
     .register(hud)
@@ -120,7 +174,8 @@ async function arrancar(): Promise<void> {
   await reg.initAll(s);
   const hayJugador = reg.estaHabilitado('combat');
   // Lejos del inicio (≈ 25 m): los esqueletos duermen hasta que el jugador se acerca o les pega.
-  if (hayJugador) combate.campoDePractica(0, -20);
+  // Junto a Robledo, en un prado libre (a ~45 m del inicio).
+  if (hayJugador) combate.campoDePractica(470, 600);
 
   misiones.iniciar(INTRO.misionInicial);
   const actualizarObjetivo = (): void => hud.objetivo(misiones.etapaActual(INTRO.misionInicial)?.objetivo ?? '');
@@ -139,6 +194,9 @@ async function arrancar(): Promise<void> {
     modulos: () => reg.ids,
     fps: () => render.fps,
     llamadas: () => render.renderer.info.render.calls,
+    lugares: lugaresTp(),
+    preparar: (x, z) => mundo.prepararEn(x, z),
+    forzarClima: (c, i) => clima.forzar(c as Clima | null, i),
   });
   if (params.debug) perf.alternar();
 
@@ -147,7 +205,11 @@ async function arrancar(): Promise<void> {
     step: (dt) => {
       clock.update(dt);
       reg.update(dt);
-      if (hayJugador) cielo.objetivo.copy(combate.heroe.pos);
+      if (hayJugador) {
+        cielo.objetivo.copy(combate.heroe.pos);
+        mundo.foco.x = combate.heroe.pos.x;
+        mundo.foco.z = combate.heroe.pos.z;
+      }
     },
     render: (dt, alpha) => reg.render(dt, alpha),
   });

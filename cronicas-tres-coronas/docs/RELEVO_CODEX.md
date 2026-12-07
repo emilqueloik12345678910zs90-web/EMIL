@@ -21,7 +21,11 @@ complementan y no se pisan.
 
 Después: `npm ci` y ya funcionan `npm run dev`, `npm test`, `npm run smoke`, etc.
 
-- **No incluyen el historial de git** (pesaría 60 MB). Si lo quieres, está completo en GitHub (ver §2,
+- **Historial de git aparte:** `cronicas-5-historial-git.bundle` (~41 MB), con los 34 commits. Para usarlo:
+  `git clone cronicas-5-historial-git.bundle cronicas && cd cronicas && npm ci`. Ese clon ya trae el código y los
+  modelos, así que **sustituye a los zips 1 y 2**. Para que pese menos, en ese historial se quitaron las capturas
+  antiguas: solo quedan las de la entrega 2 (`docs/screenshots/02/`); las demás están en el zip 3.
+- **Los zips no incluyen el historial de git** (pesaría 60 MB). Si lo quieres, está completo en GitHub (ver §2,
   `historial.bundle`). Sin él puedes empezar con `git init` y un primer commit.
 - **No incluyen** `node_modules/` (lo crea `npm ci`) ni `assets-raw/` (packs originales; ver §2, solo para
   regenerar modelos).

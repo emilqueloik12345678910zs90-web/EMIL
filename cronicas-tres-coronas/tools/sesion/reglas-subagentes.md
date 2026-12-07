@@ -1,0 +1,11 @@
+REGLAS COMUNES (obligatorias):
+- Proyecto: /home/user/cronicas («Crónicas de las Tres Coronas», RPG 3D móvil en Three.js 0.187 + TypeScript estricto + Vite + Vitest + Rapier). Trabajamos para Emil, que no programa.
+- Antes de nada lee: CLAUDE.md, ENGINE_CONTRACT.md (sobre todo «Entrega 2: mundo abierto»), docs/BIBLE.md, RUBRIC.md, docs/planes/entrega-2.md, src/core/mundo.ts y src/core/catalogo-mundo.ts.
+- Todo en español: código (identificadores), comentarios, documentación.
+- Toca SOLO los archivos que se te asignan abajo. Si necesitas un cambio fuera, no lo hagas: anótalo en tu informe como «Pedido a la integración».
+- NO instales paquetes, NO uses git, NO ejecutes `npm run build` ni `npm run paquete`. Sí puedes: `npm run typecheck`, `npx vitest run <archivo>`, `npx tsx ...`, y levantar tu propio `npx vite --port <TU_PUERTO> --strictPort` (la base es /cronicas-tres-coronas/, así que un banco se abre en http://localhost:<puerto>/cronicas-tres-coronas/bancos/<x>.html). Para capturas usa Playwright (`require('playwright')`, chromium.launch() sin opciones; es SwiftShader sin GPU: los fps no valen, las llamadas de dibujo sí). Cierra tus servidores al terminar.
+- Ya instalados: three, three.quarks, postprocessing, @gltf-transform/*, meshoptimizer, sharp, playwright.
+- Los packs Quaternius CC0 ya están descomprimidos en /home/user/cronicas/assets-raw/quaternius/ (stylized-nature/, medieval-village/, fantasy-props/, ubc/, outfits/, anims*/). Son datos: no ejecutes nada desde dentro.
+- Al terminar, el typecheck debe pasar sin errores en tus archivos y tus pruebas en verde.
+- Informe final en docs/progress/<tu-agente>.md, en español claro: qué funciona, qué falta, decisiones, números (triángulos, pesos, llamadas), capturas que hayas hecho (guárdalas en docs/screenshots/02/), filas para public/assets/LICENSES.md (las añade la integración, tú solo las escribes en el informe) y «Pedidos a la integración».
+- Tu respuesta final: un resumen de 10–20 líneas con lo mismo.

@@ -7,6 +7,26 @@ Fecha del relevo: 6 de diciembre de 2026. Entrega en curso: **Entrega 2 · Mundo
 
 ---
 
+## 0. Los zips del relevo (léelo primero)
+
+El proyecto va en **4 zips** (unos 45 MB en total). Descomprime los tres primeros **en la misma carpeta**: se
+complementan y no se pisan.
+
+| Zip | Qué lleva | Necesario |
+| --- | --- | --- |
+| `cronicas-1-codigo-y-docs.zip` (~1 MB) | código (`src/`, `tools/`, `tests/`, `bancos/`), configuración (`package.json`, `vite.config.ts`…), `CLAUDE.md`, `AGENTS.md`, este documento y todos los `docs/` de texto | **sí** |
+| `cronicas-2-modelos-y-texturas.zip` (~19 MB) | `public/assets/` (personajes, mundo, texturas, `LICENSES.md`) | **sí** |
+| `cronicas-3-capturas.zip` (~5 MB) | `docs/screenshots/` en **JPG** (en git son PNG; aquí se convirtieron para que pese menos) | para revisar |
+| `cronicas-4-juego-html.zip` (~19 MB) | el HTML único listo para el móvil (estado del 7 de diciembre) | para probar |
+
+Después: `npm ci` y ya funcionan `npm run dev`, `npm test`, `npm run smoke`, etc.
+
+- **No incluyen el historial de git** (pesaría 60 MB). Si lo quieres, está completo en GitHub (ver §2,
+  `historial.bundle`). Sin él puedes empezar con `git init` y un primer commit.
+- **No incluyen** `node_modules/` (lo crea `npm ci`) ni `assets-raw/` (packs originales; ver §2, solo para
+  regenerar modelos).
+- Las capturas JPG son para mirarlas. Si un archivo `.md` enlaza una captura `.png`, busca el mismo nombre en `.jpg`.
+
 ## 1. Qué es el proyecto y quién es Emil
 
 - **Crónicas de las Tres Coronas:** un RPG de acción 3D de fantasía medieval para **móvil**, en el navegador. Se prueba

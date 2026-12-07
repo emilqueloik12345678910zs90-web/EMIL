@@ -14,7 +14,9 @@ async function abrir(page: Page): Promise<string[]> {
     if (m.type() === 'error') errores.push(m.text());
   });
   page.on('pageerror', (e) => errores.push(e.message));
-  await page.goto('./?seed=5');
+  // Sin el mundo abierto (terreno, pueblos, clima): estas pruebas miden la entrada táctil y el combate, y con
+  // SwiftShader el mundo entero deja el navegador a 2–3 fps.
+  await page.goto('./?seed=5&systems=physics,combat,camera,sfx,vfx,ui,barras,botones');
   await page.waitForFunction(() => window.__dbg?.autotests['arranque'] !== undefined, null, { timeout: 30_000 });
   return errores;
 }
@@ -26,8 +28,8 @@ test('tocar «Atacar» cerca de un esqueleto le quita vida', async ({ page }) =>
   const errores = await abrir(page);
   const id = await page.evaluate(() => {
     const d = window.__dbg!;
-    d.tp(40, 40);
-    return d.spawn('guerrero', 40, 38.5);
+    d.tp(460, 660);
+    return d.spawn('guerrero', 460, 658.5);
   });
   const vida0 = (await combate(page)).enemigos.find((e) => e.id === id)!.vida;
   const boton = page.locator('.bc-atacar');

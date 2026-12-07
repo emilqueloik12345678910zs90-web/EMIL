@@ -21,7 +21,8 @@ test('arranca sin errores y pasa el autotest', async ({ page }) => {
 });
 
 test('el joystick táctil mueve al héroe', async ({ page }) => {
-  await abrir(page);
+  // Sin el mundo abierto: se prueba la entrada táctil (con SwiftShader el mundo entero va a 2–3 fps).
+  await abrir(page, '?systems=physics,combat,camera,sfx,vfx,ui,barras,botones');
   const antes = await page.evaluate(() => (window.__dbg!.estado().jugador as { recorrido: number }).recorrido);
   // Toque en la mitad izquierda arrastrando hacia arriba (= adelante).
   const cdp = await page.context().newCDPSession(page);

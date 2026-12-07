@@ -79,9 +79,11 @@ async function arrancar(): Promise<void> {
   // La física se crea antes que el mundo (el mundo le añade el suelo de cada celda) y usa su altura como respaldo.
   let alturaMundo: (x: number, z: number) => number = () => 0;
   const fisica = crearFisica({ terrenoDePrueba: false, altura: (x, z) => alturaMundo(x, z) });
+  // Con ?systems= sin 'physics' el mundo y los pueblos se dibujan sin colisiones.
+  const conFisica = !params.systems || params.systems.has('physics');
   const mundo = crearMundoAbierto({
     escena: render.scene,
-    fisica,
+    fisica: conFisica ? fisica : null,
     bus,
     calidad: quality,
     semilla: params.seed,
@@ -134,9 +136,11 @@ async function arrancar(): Promise<void> {
   });
   const CAPA_SOMBRA = 5;
   cielo.sol.shadow.camera.layers.enable(CAPA_SOMBRA);
+  const conPueblos = !params.systems || params.systems.has('pueblos');
   const pueblos = crearPueblos({
     escena: render.scene,
-    fisica,
+    fisica: conFisica ? fisica : null,
+    sinRegistro: !conPueblos,
     mundo,
     bus,
     calidad: quality,

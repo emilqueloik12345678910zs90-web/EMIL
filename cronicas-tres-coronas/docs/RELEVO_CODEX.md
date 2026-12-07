@@ -149,7 +149,16 @@ Ver §6. Revisa sus capturas con ojo muy crítico frente a `RUBRIC.md` y la Bibl
 - No debe haber huecos en la muralla.
 - La escala debe cuadrar con un personaje de 1,8 m.
 
-### B. Integración en `src/main.ts` (la hace la sesión principal)
+### B. Integración en `src/main.ts`
+
+**HECHO (7 de diciembre):** puntos 1 a 7 y 9 (`__dbg.tp('robledo'|'castelvar'|'lago'|id)` y `__dbg.clima`). El juego
+empieza en Robledo a las 07:15 y el campo de práctica está en (470, 600). El HTML único (34 MB) lleva todo el mundo
+dentro: `tools/paquete.ts` sustituye `fetch` e `img.src`. Las pruebas e2e de toque corren con
+`?systems=` sin el mundo, porque con SwiftShader el mundo entero va a 2–3 fps. typecheck, 314 pruebas, smoke y
+e2e 8/8 en verde. Quedan los puntos 8 (exportar desde `index.ts`), 10 (interfaz: nombre de región y F3 por sistema)
+y 11 (estandartes carmesí, «9 caminos» en el plan, LICENSES), y luego C, D y E.
+
+Lista original:
 Son los «Pedidos a la integración» de todos los informes:
 
 1. **Mundo:**
